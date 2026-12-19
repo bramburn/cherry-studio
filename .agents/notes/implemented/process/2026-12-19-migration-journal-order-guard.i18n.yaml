@@ -1,0 +1,5 @@
+# Bilingual-pair consistency record (docs/dev/i18n/README.md).
+# After editing either side, update its counterpart and re-record with:
+#   pnpm docs:check-pairing --write .agents/notes/implemented/process/2026-12-19-migration-journal-order-guard.md
+2026-12-19-migration-journal-order-guard.md: 2c53ba90ac62f514f15b2c1016f745f43ee4c3cc
+2026-12-19-migration-journal-order-guard.zh.md: 31033fa281a9c442b377a4860cb080ee743a5772
