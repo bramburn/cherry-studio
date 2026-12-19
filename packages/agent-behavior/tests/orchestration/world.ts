@@ -21,9 +21,8 @@ export const SETTINGS: HostSettingsSnapshot = {
 }
 /** Every call runs without asking unless a test says otherwise. */
 export const ALLOWED: ApprovalHostFacts = {
-  category: 'other',
+  category: 'meta',
   disabled: false,
-  autoApproved: true,
   approvalRequired: false,
   withinAllowedRoots: true,
   destructive: false

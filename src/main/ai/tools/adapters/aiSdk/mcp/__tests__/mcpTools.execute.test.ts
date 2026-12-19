@@ -1,4 +1,5 @@
 import type { CallToolResult } from '@modelcontextprotocol/client'
+import { mcpApprovalCases } from '@test-helpers/mcpApprovalCases'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { createToolInvokeTool } from '@main/ai/tools/adapters/aiSdk/meta/toolInvoke'
@@ -76,6 +77,38 @@ describe('mcpTools execute wrapper', () => {
     list.mockReset()
     getById.mockReset()
     callTool.mockReset()
+  })
+
+  it.each(mcpApprovalCases.filter(([mode]) => mode === 'default'))(
+    'materializes %s, enabled=%s, %s on the SDK tool',
+    async (_, enabled, approval, expected) => {
+      const reg = new ToolRegistry()
+      const server = activeServer('s1', approval === 'prompt' ? ['t'] : [])
+      list.mockReturnValue({ items: [enabled ? server : { ...server, toolSettings: { t: { enabled: false } } }] })
+      listTools.mockReturnValue([mcpTool('s1', 't')])
+      await syncMcpToolsToRegistry(reg)
+      if (expected === 'deny') {
+        expect(reg.getByName('mcp__s1__t')).toBeUndefined()
+        return
+      }
+      const entry = reg.getByName('mcp__s1__t')!
+      expect(entry.tool.needsApproval).toBe(expected === 'ask')
+      expect(entry.defer).toBe(expected === 'ask' ? 'never' : 'auto')
+    }
+  )
+
+  it('refuses a stale automatic call after the user switches to manual approval', async () => {
+    const reg = new ToolRegistry()
+    const execute = await registerToolExecute(reg)
+    getById.mockReturnValue(activeServer('s1', ['t']))
+    callTool.mockResolvedValue({ content: [] })
+    await expect(execute({}, { toolCallId: 'before-change', messages: [] })).rejects.toThrow(/approval/)
+    const name = 'mcp__s1__t'
+    const invoke = createToolInvokeTool(reg, new Set([name]), new Set([name]))
+    await expect(invoke.execute!({ name, params: {} }, { toolCallId: 'deferred', messages: [] })).rejects.toThrow(
+      /approval/
+    )
+    expect(callTool).not.toHaveBeenCalled()
   })
 
   it('rejects when the server is no longer active or registered', async () => {

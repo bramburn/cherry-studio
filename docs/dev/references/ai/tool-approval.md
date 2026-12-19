@@ -31,6 +31,8 @@ sources:
   - packages/agent-behavior/src/orchestration/gate.ts
   - src/main/services/plugins/builtinAgentPlugins.ts
   - src/main/ai/toolApproval/toolGuards.ts
+  - src/main/ai/toolApproval/mcpAccess.ts
+  - packages/agent-behavior/src/core/approval/approval.ts
   - src/main/ai/toolApproval/dependencyGuard.ts
   - src/main/ai/toolApproval/userDataSqliteGuard.ts
   - src/main/ai/runtime/claudeCode/guardRules.ts
@@ -315,8 +317,8 @@ requires approval.
 
 Scheduled tasks (including Heartbeat) and validated cross-session deliveries grant
 `autoApproveHeadlessTools` for their active headless turn. Pi can run native file
-tools within their allowed roots without a card. The same applies to mounted
-external MCP tools with Auto Approve enabled. Tools with `autoApprove: false`
+tools within their allowed roots without a card. MCP tools use the same
+consent decision on authorized turns regardless of source. Tools with `autoApprove: false`
 require manual approval (`prompt`). Unattended turns block these calls both
 directly and through `codemode`, except in Full Access (`bypassPermissions`).
 An external `filesystem` server can write or delete within its own `baseDir` as
@@ -352,10 +354,33 @@ server and tool availability before execution. Browser control applies to the
 automation surface. An external tool named `mcp__browser__click` follows its own
 server settings.
 
-Claude builds the SDK allowlist and the approval snapshot together from the
-tools available to this session. Mounting a server does not grant access to
-every tool it hosts. Claude and Pi recheck access on each call. Remote skill
-reads also check the active source and requested URI.
+### MCP approval contract
+
+The host resolves the mounted tool by its original identity in
+`toolApproval/mcpAccess.ts`. It passes access facts to `decideMcpApproval` in
+`@cherrystudio/agent-behavior`. The decision has no tool name or source input.
+An authorized call to an enabled tool follows this table.
+
+| Saved choice | Default, Accept Edits and Smart Approval | Full Access |
+|---|---|---|
+| Automatic | Allow | Allow |
+| Manual | Ask, or deny without a responder | Allow |
+
+Explicit SDK ask rules remain binding. A disabled tool, a missing grant or an
+interactive-only operation on a headless turn cannot be authorized by changing
+modes. In Plan a tool also needs a trusted read-only declaration. Knowledge
+Base list, search and read and Web Search lookups declare this capability.
+An unknown operation, a mixed read/write tool or an external server's own
+annotation cannot establish read-only access. A recorded Pi plan remains
+binding even in Full Access.
+
+Claude computes the SDK allowlist from visible names. Its snapshot retains
+external identities so the hook and callback can resolve current settings.
+Pi uses the original identity even for shortened and deferred names. Both
+recheck after a pending grant. A changed input requires a new request.
+Chat uses the default interactive decision for SDK registration and rejects
+a stale automatic handle if consent becomes necessary. Remote skill reads
+also check the active source and requested URI.
 
 Agent restrictions apply to guidance, runtime tool selection and live calls.
 A global rule (`mcp__*`) covers all MCP servers. A server rule accepts
@@ -508,12 +533,12 @@ The complete `allowedTools` list also includes `TaskCreate`, `TaskGet`,
 
 | Condition | Current behavior |
 |---|---|
-| `toolSettings[name].autoApprove === false` | Source policy forces matching tools to `approval: 'prompt'` before mode defaults, including `bypassPermissions` (`src/shared/ai/tools/mcpSourcePolicy.ts:35`, `src/main/ai/tools/adapters/claudeCode/agentTools.ts:76`, `src/shared/ai/claudecode/toolRules.ts:62`). That resolver result is not by itself a dialog: the callback must be reached and the background auto-allow must not apply; source-forced prompt alone does not set `requiresUserResponse` (`src/main/ai/runtime/claudeCode/settingsBuilder.ts:549`, `src/main/ai/runtime/claudeCode/settingsBuilder.ts:571`, `src/main/ai/runtime/claudeCode/settingsBuilder.ts:577`). |
-| `bypassPermissions` (Full Access) | Auto-approves unless source policy takes precedence in the resolver (`src/shared/ai/claudecode/toolRules.ts:76`). The SDK skips the callback on auto-approved paths, so the resolver alone does not guarantee per-call confirmation (`src/main/ai/runtime/claudeCode/hooks.ts:87`). |
-| `acceptEdits` | Auto-approves the built-in edit-tool set, not arbitrary external MCP tools (`src/shared/ai/claudecode/toolRules.ts:26`, `src/shared/ai/claudecode/toolRules.ts:80`). The SDK approves edits inside its working directories before the callback, so an edit callback that arrives in `acceptEdits` is an SDK escalation (outside those directories, or a sensitive file such as `.git/config`) and stays on the approval path; an out-of-workspace edit also holds through the `workspace-escape` guard (`src/main/ai/runtime/claudeCode/settingsBuilder.ts:607`, `src/main/ai/runtime/claudeCode/settingsBuilder.ts:807`). Bash stays on `prompt`: the SDK auto-approves its own path-checked filesystem commands before the callback, so a Bash call that reaches `canUseTool` is one the SDK escalated. |
-| No interactive responder | A call requiring a user response is denied when no responder is available; a missing approval emitter also denies. Ordinary background requests can auto-allow before these guards (`src/main/ai/runtime/claudeCode/settingsBuilder.ts:577`, `src/main/ai/runtime/claudeCode/settingsBuilder.ts:585`, `src/main/ai/runtime/claudeCode/settingsBuilder.ts:602`). |
-| `disabledTools` | Tools are omitted from exposure, and runtime calls are rejected; this is not an approval decision (`src/main/ai/tools/adapters/claudeCode/agentTools.ts:77`, `src/main/ai/mcp/McpRuntimeService.ts:728`). |
-| Explicit `updatedInput` from another caller | The decision adapter accepts replacement input; argument fidelity above describes this dialog, not every possible approval sender (`src/main/ai/runtime/claudeCode/ToolApprovalRegistry.ts:16`). |
+| Manual MCP tool | Uses the shared [MCP approval contract](#mcp-approval-contract). |
+| Full Access | Skips ordinary prompts. PreToolUse still enforces disabled tools and interaction requirements when the SDK skips the callback. |
+| Accept Edits | Native edits escalated by the SDK require a response. MCP tools retain their saved choice. |
+| No interactive responder | Manual calls that require a response are denied even for background agents. |
+| `disabledTools` | Applies to discovery and warm calls, including aliases and wildcards. |
+| Explicit `updatedInput` | A changed MCP argument invalidates the grant. Other tool types have their own validation. |
 | OAuth authentication challenge | The URL transport can resend a request rejected before acceptance after credentials are reloaded or authorization completes, within the same approval (`src/main/ai/mcp/connections/ExternalMcpConnection.ts:260`). |
 
 ## Shared built-in tool guards

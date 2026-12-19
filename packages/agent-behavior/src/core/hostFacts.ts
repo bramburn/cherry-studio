@@ -5,12 +5,19 @@ import type { CallKey, GoalBudget } from './facts'
 export type CallRef = { readonly thread: ThreadId; readonly key: CallKey }
 export type ToolCategory = 'read' | 'edit' | 'meta' | 'other'
 /** C10, C11: what the host knows about one call. [plan choice] PR-3c may add facts. */
+export type McpAccess = {
+  readonly enabled: boolean
+  readonly approval: 'auto' | 'prompt'
+  readonly readOnly?: boolean
+  readonly interactiveOnly?: boolean
+}
 export type ApprovalHostFacts = {
+  readonly mcp?: McpAccess
+  readonly turn?: 'none' | 'interactive' | 'headless'
   readonly category: ToolCategory
   readonly disabled: boolean
   /** Host explicitly authorizes unattended execution under the auto-mode baseline for this call. */
   readonly allowUnattended?: boolean
-  readonly autoApproved: boolean
   readonly approvalRequired: boolean
   readonly withinAllowedRoots: boolean
   /** Why the SQLite guard blocks this call, when it does. */
@@ -37,8 +44,6 @@ export type ApprovalHostFacts = {
     readonly context: string
     readonly changedReason: string
   }
-  /** Host-supplied denial reason when an approval-bound call cannot run unattended. */
-  readonly unattendedReason?: string
 }
 export type ApprovalAnswer =
   | { readonly kind: 'granted'; readonly args?: JsonValue }

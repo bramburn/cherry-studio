@@ -36,7 +36,6 @@ export interface ScriptedHost extends HostPorts {
 const DEFAULT_APPROVAL_FACTS: ApprovalHostFacts = {
   category: 'other',
   disabled: false,
-  autoApproved: false,
   approvalRequired: false,
   withinAllowedRoots: false,
   destructive: false

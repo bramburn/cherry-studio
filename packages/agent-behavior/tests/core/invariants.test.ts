@@ -246,7 +246,6 @@ describe('purity (AC7)', () => {
   const host = {
     category: 'other' as const,
     disabled: false,
-    autoApproved: false,
     approvalRequired: false,
     withinAllowedRoots: true,
     destructive: false

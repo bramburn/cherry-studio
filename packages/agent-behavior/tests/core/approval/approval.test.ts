@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   answerVerdict,
   decideApproval,
+  MCP_MANUAL_APPROVAL_UNATTENDED_DENIAL,
   NOBODY_TO_APPROVE,
   PLAN_BLOCK,
   repeatBlock,
@@ -22,7 +23,6 @@ const gateCall = (tool: string, args = {}, nested = false): GateCall => ({
 const host = (patch: Partial<ApprovalHostFacts> = {}): ApprovalHostFacts => ({
   category: 'other',
   disabled: false,
-  autoApproved: false,
   approvalRequired: false,
   withinAllowedRoots: true,
   destructive: false,
@@ -67,7 +67,7 @@ describe('approval decisions (D34)', () => {
       expect(
         decideApproval(
           gateCall('bash'),
-          host({ mandatoryBlock: 'protected role', autoApproved: true }),
+          host({ mandatoryBlock: 'protected role', mcp: { enabled: true, approval: 'auto' } }),
           mode,
           'stream',
           undefined
@@ -133,7 +133,7 @@ describe('approval decisions (D34)', () => {
       expect(
         decideApproval(
           gateCall(tool),
-          host({ globalInstall: 'install', autoApproved: true }),
+          host({ globalInstall: 'install', mcp: { enabled: true, approval: 'auto' } }),
           mode,
           'stream',
           undefined
@@ -182,7 +182,9 @@ describe('approval decisions (D34)', () => {
 
   it('keeps host authorization independent of approval and plan mode', () => {
     for (const mode of ['default', 'auto', 'acceptEdits', 'plan', 'bypassPermissions'] as const) {
-      expect(decide('tool', { autoApproved: true, mandatoryBlock: 'unattended' }, mode)).toBe('block')
+      expect(decide('tool', { mcp: { enabled: true, approval: 'auto' }, mandatoryBlock: 'unattended' }, mode)).toBe(
+        'block'
+      )
     }
   })
 
@@ -194,7 +196,7 @@ describe('approval decisions (D34)', () => {
     expect(decide('write', { category: 'edit' }, 'default')).toBe('ask')
     expect(decide('mcp', {}, 'auto')).toBe('allow')
     expect(decide('vcc_recall', { category: 'meta' })).toBe('allow')
-    expect(decide('x', { autoApproved: true, approvalRequired: true })).toBe('ask')
+    expect(decide('x', { mcp: { enabled: true, approval: 'auto' }, approvalRequired: true })).toBe('ask')
   })
 
   // Catches auto mode running a command the host flagged as destructive, or stopping every shell command (P7).
@@ -212,7 +214,7 @@ describe('approval decisions (D34)', () => {
     expect(
       decideApproval(
         gateCall('x'),
-        host({ autoApproved: true, rewrittenArgs: { c: 1 } }),
+        host({ mcp: { enabled: true, approval: 'auto' }, rewrittenArgs: { c: 1 } }),
         'default',
         'stream',
         undefined
@@ -223,7 +225,21 @@ describe('approval decisions (D34)', () => {
     })
   })
 
-  const unattendedReason = 'Turn on Auto Approve for this MCP tool or retry interactively.'
+  it('keeps a recorded plan read-only even in Full Access', () => {
+    const active = { active: true, at: 1 }
+    const decide = (readOnly: boolean) =>
+      decideApproval(
+        gateCall('mcp__docs__action'),
+        host({ mcp: { enabled: true, approval: 'auto', readOnly } }),
+        'bypassPermissions',
+        'stream',
+        active
+      )
+    expect(decide(false)).toEqual({ kind: 'block', reason: PLAN_BLOCK })
+    expect(decide(true)).toEqual({ kind: 'allow' })
+  })
+
+  const unattendedReason = MCP_MANUAL_APPROVAL_UNATTENDED_DENIAL
   it.each([
     { mode: 'auto', attendance: 'unavailable', reason: unattendedReason },
     { mode: 'default', attendance: 'unavailable', reason: unattendedReason },
@@ -242,7 +258,9 @@ describe('approval decisions (D34)', () => {
     'decides an approval-bound MCP call in $mode with $attendance attendance (reason: $reason)',
     (scenario) => {
       const { mode, attendance, reason } = scenario
-      const facts = host({ approvalRequired: true, ...('useDefault' in scenario ? {} : { unattendedReason }) })
+      const facts = host(
+        'useDefault' in scenario ? { approvalRequired: true } : { mcp: { enabled: true, approval: 'prompt' } }
+      )
       const plan = 'plan' in scenario ? scenario.plan : undefined
       expect(decideApproval(gateCall('mcp__docs__write'), facts, mode, attendance, plan)).toEqual(
         reason ? { kind: 'block', reason } : { kind: 'allow' }
@@ -267,9 +285,10 @@ describe('approval decisions (D34)', () => {
   // Catches plan mode honoured only through a `cherry.plan` record: in the host's `plan` permission mode with no record,
   // an auto-approved edit ran (D37, `planActive`).
   it('blocks edits in the plan permission mode without a plan record', () => {
-    expect(
-      decideApproval(gateCall('write'), host({ category: 'edit', autoApproved: true }), 'plan', 'stream', undefined)
-    ).toEqual({ kind: 'block', reason: PLAN_BLOCK })
+    expect(decideApproval(gateCall('write'), host({ category: 'edit' }), 'plan', 'stream', undefined)).toEqual({
+      kind: 'block',
+      reason: PLAN_BLOCK
+    })
     expect(decideApproval(gateCall('read'), host({ category: 'read' }), 'plan', 'stream', undefined).kind).toBe('allow')
   })
 

@@ -2,11 +2,17 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
+import { mcpApprovalCases } from '@test-helpers/mcpApprovalCases'
 import { MockApplicationUtils } from '@test-mocks/main/application'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { application } from '@application'
-import { callKeyOf, install, type GateHandlers } from '@cherrystudio/agent-behavior'
+import {
+  callKeyOf,
+  install,
+  type GateHandlers,
+  MCP_MANUAL_APPROVAL_UNATTENDED_DENIAL
+} from '@cherrystudio/agent-behavior'
 import { createFakeHarness, createScriptedHost } from '@cherrystudio/agent-behavior/testing'
 import type { JsonValue, ThreadId } from '@cherrystudio/agent-runtime'
 import { checkCommand } from '@main/ai/toolApproval/commandPolicy'
@@ -15,7 +21,7 @@ import { GEN_UI_SUBAGENT_DENIAL } from '@main/ai/tools/genUi'
 import type { AgentPermissionMode } from '@shared/data/api/schemas/agents'
 
 import type { AgentRuntimeEvent } from '../types'
-import { MCP_MANUAL_APPROVAL_UNATTENDED_DENIAL, type PiApprovalContext, readPiApprovalFacts } from './piApprovalFacts'
+import { type PiApprovalContext, readPiApprovalFacts } from './piApprovalFacts'
 import { createPiInteractionPorts } from './piBehaviorHost'
 
 const { toolApprovalRegistry } = await import('@main/ai/toolApproval/ToolApprovalRegistry')
@@ -834,7 +840,7 @@ describe('desktop facts and approvals through the shared behavior gate', () => {
     const allowed = 'mcp__docs__allowed_tool'
     const getMcpAccess: PiApprovalContext['getMcpAccess'] = (name) =>
       name === restricted || name === allowed
-        ? { external: true, enabled: true, approval: name === restricted ? 'prompt' : 'auto' }
+        ? { enabled: true, approval: name === restricted ? 'prompt' : 'auto' }
         : undefined
     const unattended = () => ({ currentTurn: 'headless', userResponse: 'unavailable' }) as const
 
@@ -883,6 +889,38 @@ describe('desktop facts and approvals through the shared behavior gate', () => {
           })
         }
         expect(emitted).toHaveLength(0)
+      }
+    )
+
+    it('revokes a pending MCP grant when the Agent disables the tool', async () => {
+      let disabled = false
+      const { handler, emitted } = buildGate({ getMcpAccess, isDisabled: () => disabled })
+      const pending = handler(toolEvent(restricted, {}), extCtx)
+      await flush()
+      disabled = true
+      toolApprovalRegistry.dispatch(emitted[0].request.approvalId, { approved: true })
+      await expect(pending).resolves.toMatchObject({ block: true })
+    })
+
+    it.each(mcpApprovalCases)(
+      'applies %s, enabled=%s, %s to direct and nested calls',
+      async (mode, enabled, approval, expected) => {
+        const { handler, emitted } = buildGate({
+          getPermissionMode: () => mode,
+          getMcpAccess: () => ({ enabled, approval })
+        })
+        for (const [i, name] of [allowed, 'mcp__cherry_tools__kb_manage'].entries()) {
+          const pending = handler({ ...toolEvent(name, {}), ...(i && { parentToolCallId: 'script' }) }, extCtx)
+          let settled = false
+          void pending.then(() => {
+            settled = true
+          })
+          await vi.waitFor(() => expect(settled || !!emitted[i]).toBe(true), { interval: 5 })
+          if (emitted[i]) toolApprovalRegistry.dispatch(emitted[i].request.approvalId, { approved: true })
+          expect(emitted).toHaveLength(expected === 'ask' ? i + 1 : 0)
+          if (expected === 'deny') await expect(pending).resolves.toMatchObject({ block: true })
+          else await expect(pending).resolves.toBeUndefined()
+        }
       }
     )
 
@@ -962,8 +1000,7 @@ describe('desktop facts and approvals through the shared behavior gate', () => {
         ...(getInteractionState ? { getInteractionState } : {})
       })
       await expect(readPiApprovalFacts(context, restricted, {})).resolves.toMatchObject({
-        approvalRequired: true,
-        autoApproved: false
+        mcp: { approval: 'prompt' }
       })
       await expect(handler(toolEvent(restricted, {}), extCtx)).resolves.toBeUndefined()
       expect(emitted).toHaveLength(0)
@@ -1131,7 +1168,7 @@ it('does not disable an external browser tool when local browser control is off'
   await application.get('PreferenceService').set('app.browser.agent_control.enabled', false)
   const { handler } = buildGate({
     getPermissionMode: () => 'bypassPermissions',
-    getMcpAccess: () => ({ external: true, enabled: true, approval: 'auto' })
+    getMcpAccess: () => ({ enabled: true, approval: 'auto' })
   })
   await expect(handler(toolEvent('mcp__browser__click', {}), extCtx)).resolves.toBeUndefined()
 })

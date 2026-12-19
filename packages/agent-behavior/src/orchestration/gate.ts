@@ -75,7 +75,7 @@ export function gateHandlers(host: HostPorts): GateHandlers {
         return { block: policy?.changedReason ?? ASK_WITHDRAWN }
       }
       const verdict = answerVerdict(answer, decision.args)
-      if (answer.kind === 'granted' && policy !== undefined) {
+      if (answer.kind === 'granted' && (policy || hostFacts.mcp)) {
         const args = answer.args ?? decision.args ?? call.args
         const latest = await currentFacts(host, ref, { ...tool, args })
         const checked = decideApproval(
@@ -87,11 +87,12 @@ export function gateHandlers(host: HostPorts): GateHandlers {
         )
         if (checked.kind === 'block') return { block: checked.reason }
         if (
-          latest.commandPolicy?.context !== policy.context ||
+          (hostFacts.mcp && (!latest.mcp || JSON.stringify(args) !== originalArguments)) ||
+          latest.commandPolicy?.context !== policy?.context ||
           JSON.stringify(call.args) !== originalArguments ||
           (latest.rewrittenArgs !== undefined && JSON.stringify(latest.rewrittenArgs) !== JSON.stringify(args))
         )
-          return { block: policy.changedReason }
+          return { block: policy?.changedReason ?? ASK_WITHDRAWN }
       }
       return verdict
     },

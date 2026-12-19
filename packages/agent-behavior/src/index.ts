@@ -31,7 +31,8 @@ export type {
   GateFacts
 } from './core/facts'
 export { callKeyOf, ENTRY_KINDS } from './core/facts'
-export { decideApproval } from './core/approval/approval'
+export type { McpAccess } from './core/hostFacts'
+export { decideApproval, decideMcpApproval, MCP_MANUAL_APPROVAL_UNATTENDED_DENIAL } from './core/approval/approval'
 export type { ApprovalDecision } from './core/approval/approval'
 export type {
   CallRef,

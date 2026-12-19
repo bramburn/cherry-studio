@@ -49,6 +49,7 @@ import { v7 as uuid } from 'uuid'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 
 import { application } from '@application'
+import { MCP_MANUAL_APPROVAL_UNATTENDED_DENIAL } from '@cherrystudio/agent-behavior'
 import { runtimeId, ThreadFeed, type InputState } from '@cherrystudio/agent-runtime'
 import type {
   createPiDurableRuntime,
@@ -131,7 +132,6 @@ import { allocateDurableBackendTx, prepareDurableBranch, reserveDurableBranchTx 
 import { prepareDurableDesktop } from './durableDesktop'
 import { DurableForkCheckpointSchema } from './forkCheckpoint'
 import type * as GatewayBinding from './gatewayModelBinding'
-import { MCP_MANUAL_APPROVAL_UNATTENDED_DENIAL } from './piApprovalFacts'
 import { listPiSkillCommands } from './piCommandCatalog'
 import type * as PiConnectionSources from './piConnectionSignature'
 import type { PiConnectionSnapshot } from './piConnectionSignature'
@@ -2826,7 +2826,7 @@ describe('desktop Pi Durable connection', () => {
               isError: true,
               content: [
                 expect.objectContaining({
-                  text: expect.stringContaining('cannot create, update, pause, resume, or remove scheduled tasks')
+                  text: expect.stringContaining('no active turn')
                 })
               ]
             })

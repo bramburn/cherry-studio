@@ -2,7 +2,7 @@ import type { JsonValue } from '@cherrystudio/agent-runtime'
 
 import type { GateCall, GateFacts, HistoryEntry, PlanState } from '../facts'
 import { BLOCK_REPEAT_AT, toolCallKey } from '../goal/goalState'
-import type { ApprovalAnswer, ApprovalHostFacts, Attendance, PermissionMode } from '../hostFacts'
+import type { ApprovalAnswer, ApprovalHostFacts, Attendance, McpAccess, PermissionMode } from '../hostFacts'
 
 /** What the gate does with one call (D34): run it (perhaps with rewritten arguments), ask a person, or block it. */
 export type ApprovalDecision =
@@ -66,6 +66,27 @@ export function repeatBlock(call: GateCall, facts: GateFacts): string | undefine
   return count >= BLOCK_REPEAT_AT ? REPEATED_CALL : undefined
 }
 
+export const MCP_MANUAL_APPROVAL_UNATTENDED_DENIAL =
+  'This tool requires manual approval in MCP settings and cannot run in an unattended turn. Turn on Auto Approve for this tool or retry interactively.'
+
+/** Only a trusted capability can establish read-only access. Consent never changes the operation. */
+export function decideMcpApproval(
+  access: McpAccess,
+  mode: PermissionMode,
+  attendance: Attendance,
+  options: { plan?: boolean; turn?: ApprovalHostFacts['turn']; explicitAsk?: boolean } = {}
+): ApprovalDecision {
+  if (!access.enabled) return { kind: 'block', reason: 'This MCP tool is disabled.' }
+  if ((mode === 'plan' || options.plan) && !access.readOnly) return { kind: 'block', reason: PLAN_BLOCK }
+  if (options.turn === 'none' && attendance === 'unavailable')
+    return { kind: 'block', reason: 'This MCP call has no active turn.' }
+  if (access.interactiveOnly && (options.turn === 'headless' || attendance === 'unavailable'))
+    return { kind: 'block', reason: 'This MCP tool requires an interactive user turn.' }
+  if (!options.explicitAsk && (mode === 'bypassPermissions' || access.approval === 'auto')) return { kind: 'allow' }
+  if (attendance === 'unavailable') return { kind: 'block', reason: MCP_MANUAL_APPROVAL_UNATTENDED_DENIAL }
+  return { kind: 'ask', presentation: attendance }
+}
+
 /** P7: whether `mode` asks a person for this call; `auto` stops only outside the allowed roots and for destructive shell. */
 function requiresApproval(mode: PermissionMode, tool: string, host: ApprovalHostFacts): boolean {
   if (host.approvalRequired) return true
@@ -104,23 +125,24 @@ export function decideApproval(
     mode = host.globalInstallPermissionMode ?? mode
   }
   const rewritten = host.rewrittenArgs === undefined ? {} : { args: host.rewrittenArgs }
-  const autoAllowed = host.autoApproved && !host.approvalRequired
-  // Plan mode is read-only whatever the permission mode: what would ask in `default` is blocked too.
-  if (
-    planActive(mode, plan) &&
-    (host.category === 'edit' || (!autoAllowed && requiresApproval('default', call.tool, host)))
-  )
+  if (host.mcp && !host.commandPolicy && !host.globalInstall) {
+    const decision = decideMcpApproval(host.mcp, mode, attendance, {
+      plan: !!plan?.active,
+      turn: host.turn,
+      explicitAsk: host.approvalRequired
+    })
+    return { ...decision, ...rewritten }
+  }
+  if (planActive(mode, plan) && (host.category === 'edit' || requiresApproval('default', call.tool, host)))
     return { kind: 'block', reason: PLAN_BLOCK }
   if (mode === 'bypassPermissions') return { kind: 'allow', ...rewritten }
-  if (autoAllowed || (host.sandboxed && !host.approvalRequired) || !requiresApproval(mode, call.tool, host))
+  if ((host.sandboxed && !host.approvalRequired) || !requiresApproval(mode, call.tool, host))
     return { kind: 'allow', ...rewritten }
   if (attendance === 'unavailable') {
     if (host.allowUnattended && !requiresApproval('auto', call.tool, host)) return { kind: 'allow', ...rewritten }
     return {
       kind: 'block',
-      reason:
-        host.unattendedReason ??
-        (host.globalInstall ? UNATTENDED : host.approvalRequired ? UNATTENDED_REQUIRED : UNATTENDED)
+      reason: host.globalInstall ? UNATTENDED : host.approvalRequired ? UNATTENDED_REQUIRED : UNATTENDED
     }
   }
   return {

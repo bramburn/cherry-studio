@@ -162,7 +162,7 @@ describeScenario({
 
 // Fixture 6.
 const asking = (_call: CallRef, tool: ToolCallFact) =>
-  tool.name === 'danger' ? { ...ALLOWED, autoApproved: false, approvalRequired: true } : ALLOWED
+  tool.name === 'danger' ? { ...ALLOWED, approvalRequired: true } : ALLOWED
 describeScenario({
   name: 'a person denies a call while a goal runs',
   catches: 'a denial that does not stop the goal (D9)',

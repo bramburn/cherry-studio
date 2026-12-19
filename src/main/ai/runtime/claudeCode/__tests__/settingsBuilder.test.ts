@@ -5,6 +5,7 @@ import path from 'node:path'
 import type { McpSdkServerConfigWithInstance } from '@anthropic-ai/claude-agent-sdk'
 import { mockBuiltinPlugins } from '@test-helpers/builtinPlugins'
 import { connectMcpTestClient } from '@test-helpers/mcp/client'
+import { mcpApprovalCases } from '@test-helpers/mcpApprovalCases'
 import { MockMainPreferenceServiceExport, MockMainPreferenceServiceUtils } from '@test-mocks/main/PreferenceService'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -2856,7 +2857,45 @@ describe('buildClaudeCodeSessionSettings', () => {
     expect(settings.disallowedTools).toEqual(expect.arrayContaining(['mcp__cherry-tools__kb_read']))
   })
 
-  it('allows ordinary headless MCP and file calls while enforcing SDK and responder requirements', async () => {
+  it.each(mcpApprovalCases)(
+    'applies %s, enabled=%s, %s in the SDK hook and callback',
+    async (mode, enabled, approval, expected) => {
+      const name = 'mcp__docs__lookup'
+      let active: boolean = enabled
+      mocks.createToolPolicySnapshot.mockResolvedValueOnce({
+        resolveMcp: () => ({ enabled: active, approval }),
+        isDisabled: () => false,
+        getPermissionMode: () => mode,
+        update: vi.fn(),
+        setPermissionMode: vi.fn()
+      })
+      const settings = await buildClaudeCodeSessionSettings(
+        { id: 'session-1', agentId: 'agent-1', workspace: { type: 'user', path: '/workspace/project' } } as never,
+        {} as never
+      )
+      settings.approvalEmitter!.emit = vi.fn()
+      const hook = settings.hooks?.PreToolUse?.flatMap((group) => group.hooks).find(
+        (item) => item.name === 'toolGuardHook'
+      )!
+      const result = await hook(
+        { hook_event_name: 'PreToolUse', tool_name: name, tool_input: {} } as never,
+        'id',
+        {} as never
+      )
+      if (expected === 'allow') expect(result).toEqual({})
+      else expect(result).toMatchObject({ hookSpecificOutput: { permissionDecision: expected } })
+      const pending = settings.canUseTool!(name, {}, { signal: new AbortController().signal, toolUseID: 'id' } as never)
+      if (expected === 'ask') {
+        await vi.waitFor(() => expect(mocks.approvalRegister).toHaveBeenCalledTimes(1))
+        active = false
+        mocks.approvalRegister.mock.lastCall![0].resolve({ approved: true })
+      }
+      await expect(pending).resolves.toMatchObject({ behavior: expected === 'allow' ? 'allow' : 'deny' })
+      expect(mocks.approvalRegister).toHaveBeenCalledTimes(expected === 'ask' ? 1 : 0)
+    }
+  )
+
+  it('denies manual MCP calls without a responder and preserves ordinary headless file calls', async () => {
     const getInteractionState = vi.fn(() => ({ currentTurn: 'headless', userResponse: 'unavailable' }))
     mocks.applicationGet.mockImplementation((name: string) => {
       if (name === 'PreferenceService') return { get: vi.fn(() => undefined) }
@@ -2871,6 +2910,7 @@ describe('buildClaudeCodeSessionSettings', () => {
     }
 
     mocks.createToolPolicySnapshot.mockResolvedValueOnce({
+      resolveMcp: (name: string) => (name === 'mcp__docs__lookup' ? { enabled: true, approval: 'prompt' } : undefined),
       resolve: vi.fn((name: string) => (name === 'mcp__docs__lookup' ? { approval: 'prompt' } : undefined)),
       isDisabled: vi.fn(() => false),
       getPermissionMode: vi.fn(() => 'default'),
@@ -2880,7 +2920,7 @@ describe('buildClaudeCodeSessionSettings', () => {
     const settings = await buildClaudeCodeSessionSettings(session as never, {} as never)
     const options = { signal: new AbortController().signal, toolUseID: 'headless-tool' }
     await expect(settings.canUseTool?.('mcp__docs__lookup', {}, options as never)).resolves.toMatchObject({
-      behavior: 'allow'
+      behavior: 'deny'
     })
     await expect(
       settings.canUseTool?.('Write', { file_path: '/workspace/project/result.txt', content: 'ok' }, options as never)
@@ -3462,12 +3502,6 @@ describe('buildClaudeCodeSessionSettings', () => {
     expect(settings.allowedTools).not.toContain('mcp__assistant-files__save_attachment')
     expect(settings.allowedTools).not.toContain('mcp__assistant-files__move_to_trash')
     expect(settings.allowedTools).not.toContain('mcp__assistant-files__*')
-    const snapshotOptions = mocks.createToolPolicySnapshot.mock.calls.at(-1)?.[1]
-
-    expect(snapshotOptions.autoAllowRuntimeNames).toContain('mcp__assistant__prepare_diagnostic_report')
-    expect(snapshotOptions.autoAllowRuntimeNames).not.toContain('mcp__assistant__apply_setting')
-    expect(snapshotOptions.autoAllowRuntimeNames).not.toContain('mcp__assistant__create_agent')
-    expect(snapshotOptions.autoAllowRuntimeNames).not.toContain('mcp__assistant__diagnose')
   })
 
   it('uses one captured channel snapshot for Assistant MCP, approval, and prompt policy', async () => {
@@ -3545,8 +3579,6 @@ describe('buildClaudeCodeSessionSettings', () => {
     expect(settings.allowedTools).not.toContain('mcp__assistant__navigate')
     expect(settings.allowedTools).not.toContain('mcp__assistant__product_info')
     expect(settings.allowedTools).not.toContain('mcp__assistant-files__read_file')
-    const snapshotOptions = mocks.createToolPolicySnapshot.mock.calls.at(-1)?.[1]
-    expect(snapshotOptions.autoAllowRuntimeNames).not.toContain('mcp__assistant__navigate')
   })
 
   it('keeps reusable Support tools mounted in channel sessions while denying unattended diagnostics and all-KB access', async () => {

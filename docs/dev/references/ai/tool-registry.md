@@ -170,10 +170,9 @@ The injected three are added to the tool set by `applyDeferExposition` when
   `<DEFERRED_TOOLS>` section needs to enumerate (so the model knows what
   namespaces exist).
 
-**Approval-gated tools are never deferred.** A force-prompt MCP tool is registered
-with `defer: 'never'` — `mcp/mcpTools.ts` reads `isMcpToolForcePromptBySource` once
-to drive both `defer` and `needsApproval` — so it stays inline and the SDK's native
-approval gate fires on it. Deferring it would drop it from the SDK tool-set, so the
+**Approval-gated tools are never deferred.** The shared MCP decision drives
+both `defer` and `needsApproval`. A tool that needs consent stays inline.
+Deferring it would drop it from the SDK tool-set, so the
 gate would never fire and it would be reachable only through `tool_invoke` with no
 approval card. As a runtime backstop the `tool_invoke` / `tool_exec` meta-tools also
 call `isApprovalGated` at execution time and refuse a gated tool (covering the

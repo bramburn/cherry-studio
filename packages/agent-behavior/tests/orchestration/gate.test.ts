@@ -21,7 +21,7 @@ const register =
   }
 /** `danger` always asks a person; every other call runs. */
 const asking = (_call: CallRef, tool: ToolCallFact): ApprovalHostFacts =>
-  tool.name === 'danger' ? { ...ALLOWED, autoApproved: false, approvalRequired: true } : ALLOWED
+  tool.name === 'danger' ? { ...ALLOWED, approvalRequired: true } : ALLOWED
 
 describe('tool gate', () => {
   // Catches the ask decision's presentation never reaching the host (Stage B Task 7 contract to-do), or a second ask for
@@ -86,7 +86,7 @@ describe('tool gate', () => {
       extra: register(tool('bash')),
       host: {
         approvalFacts: () => {
-          const facts = { ...ALLOWED, autoApproved: false, permissionMode: mode, destructive: mode === 'auto' }
+          const facts = { ...ALLOWED, category: 'other' as const, permissionMode: mode, destructive: mode === 'auto' }
           mode = 'auto'
           return facts
         }
@@ -136,7 +136,7 @@ describe('tool gate', () => {
       host: {
         approvalFacts: () => ({
           ...ALLOWED,
-          autoApproved: false,
+          category: 'other',
           permissionMode: mode,
           commandPolicy: {
             details: { reason: 'Permission required' },

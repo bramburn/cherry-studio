@@ -738,6 +738,11 @@ export const overrides = [
         ...KEY_MINT_SELECTORS,
         ...CORE_SYNC_SELECTORS,
         {
+          selector:
+            'MemberExpression[property.name=/^(external|sourceApproval|autoApprove|toolSettings|pluginId|serverId)$/], TSPropertySignature[key.name=/^(external|sourceApproval|autoApprove|toolSettings|pluginId|serverId)$/]',
+          message: 'MCP approval receives access facts only. Resolve tool identity and source settings in the host.'
+        },
+        {
           selector: 'MemberExpression[property.name=/^(?:localeCompare|toLocale)/]',
           message: 'Core does not depend on the host locale.'
         }

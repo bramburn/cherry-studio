@@ -14,9 +14,9 @@
  * descriptor/registry layer, not here.
  */
 
+import type { ApprovalDecision } from '@cherrystudio/agent-behavior'
 import { loggerService } from '@logger'
 import { t } from '@main/i18n'
-import type { McpSourceToolAccess } from '@shared/ai/tools/mcpSourcePolicy'
 import type { AgentPermissionMode } from '@shared/data/api/schemas/agents'
 
 const logger = loggerService.withContext('ClaudeCodeToolGuards')
@@ -34,7 +34,7 @@ export interface ToolGuardContext {
   readonly input: Readonly<Record<string, unknown>> | undefined
   readonly permissionMode: AgentPermissionMode | undefined
   readonly builtinRole: string | undefined
-  readonly mcpAccess?: McpSourceToolAccess & { interactiveOnly?: boolean }
+  readonly mcpDecision?: ApprovalDecision
   /** Loaded plugin directories by manifest name, for conditions that resolve plugin-owned files. */
   readonly pluginDirectories: ReadonlyMap<string, string>
   readonly cwd: string
