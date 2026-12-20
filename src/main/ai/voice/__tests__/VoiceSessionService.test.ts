@@ -21,13 +21,10 @@ import { WindowType } from '@main/core/window/types'
 import { MediaProtocolService, MediaKind } from '@main/services/mediaProtocol'
 import {
   TranscriptionLanguageSource,
-  APPLE_ASR_MODEL_ID,
-  APPLE_TTS_MODEL_ID,
   FUNASR_MODEL_ID,
-  WINDOWS_ASR_MODEL_ID,
-  WINDOWS_TTS_MODEL_ID,
-  QWEN3_TTS_MODEL_ID,
-  QWEN3_ASR_MODEL_ID
+  KOKORO_TTS_MODEL_ID,
+  QWEN3_ASR_MODEL_ID,
+  QWEN3_TTS_MODEL_ID
 } from '@shared/ai/localVoice'
 
 import type * as LocalAdapters from '../localAdapters'
@@ -257,8 +254,7 @@ describe('VoiceSessionService file and admission contract', () => {
       sessionId,
       requestId: randomUUID(),
       fileEntryId: entry.id,
-      modelId: APPLE_ASR_MODEL_ID,
-      language: { source: TranscriptionLanguageSource.Explicit, locale: 'en-US' }
+      modelId: FUNASR_MODEL_ID
     }
   }
 
@@ -935,8 +931,7 @@ describe('VoiceSessionService file and admission contract', () => {
       sessionId: recordingSessionId,
       requestId: randomUUID(),
       fileEntryId: entry.id,
-      modelId: APPLE_ASR_MODEL_ID,
-      language: { source: TranscriptionLanguageSource.Explicit, locale: 'en-US' }
+      modelId: FUNASR_MODEL_ID
     })
     await vi.waitFor(() => expect(service.getState(a).phase).toBe('recognizing'))
     await vi.waitFor(() => expect(settle).toBeTypeOf('function'))
@@ -1294,7 +1289,7 @@ describe('VoiceSessionService file and admission contract', () => {
         requestId: randomUUID(),
         text: 'Hello',
         voice: 'exact',
-        modelId: APPLE_TTS_MODEL_ID
+        modelId: QWEN3_TTS_MODEL_ID
       })
     ).rejects.toMatchObject({ reason: 'operation_failed' })
     await expect(service.discard(a, sessionId)).rejects.toBeInstanceOf(VoiceCleanupError)
@@ -1304,7 +1299,7 @@ describe('VoiceSessionService file and admission contract', () => {
         requestId: randomUUID(),
         text: 'Again',
         voice: 'exact',
-        modelId: APPLE_TTS_MODEL_ID
+        modelId: QWEN3_TTS_MODEL_ID
       })
     ).rejects.toMatchObject({ reason: 'operation_failed' })
   })
@@ -1442,7 +1437,7 @@ describe('VoiceSessionService file and admission contract', () => {
       sessionId,
       requestId: randomUUID(),
       fileEntryId: entry.id,
-      modelId: APPLE_ASR_MODEL_ID
+      modelId: FUNASR_MODEL_ID
     })
     expect(transcription.text).toBe('private-transcript')
   })
@@ -1518,7 +1513,7 @@ describe('VoiceSessionService file and admission contract', () => {
       sessionId,
       requestId: randomUUID(),
       fileEntryId: entry.id,
-      modelId: APPLE_ASR_MODEL_ID
+      modelId: FUNASR_MODEL_ID
     })
     await vi.waitFor(() => expect(finish).toBeTypeOf('function'))
     expect(runtime.sleepHolds.size).toBe(1)
@@ -1650,8 +1645,7 @@ describe('VoiceSessionService file and admission contract', () => {
       sessionId: recordingSessionId,
       requestId: randomUUID(),
       fileEntryId: recordingEntry.id,
-      modelId: APPLE_ASR_MODEL_ID,
-      language: { source: TranscriptionLanguageSource.Explicit, locale: 'en-US' }
+      modelId: FUNASR_MODEL_ID
     })
     const serializedEvents = JSON.stringify(runtime.broadcastToType.mock.calls)
     const serializedLogs = JSON.stringify(
@@ -1688,7 +1682,7 @@ describe('VoiceSessionService file and admission contract', () => {
       .installAsset(a, {
         sessionId: randomUUID(),
         requestId: randomUUID(),
-        modelId: APPLE_ASR_MODEL_ID,
+        modelId: FUNASR_MODEL_ID,
         language: 'en-US'
       })
       .then(
@@ -1734,7 +1728,7 @@ describe('VoiceSessionService file and admission contract', () => {
         service.installAsset(a, {
           sessionId: randomUUID(),
           requestId: randomUUID(),
-          modelId: APPLE_ASR_MODEL_ID,
+          modelId: FUNASR_MODEL_ID,
           language: 'en-US'
         })
       ).rejects.toMatchObject({ reason: 'busy' })
@@ -1746,10 +1740,10 @@ describe('VoiceSessionService file and admission contract', () => {
     expect((await recording()).fileEntryId).toBeTruthy()
   })
 
-  it.each([APPLE_ASR_MODEL_ID, WINDOWS_ASR_MODEL_ID])(
+  it.each([QWEN3_ASR_MODEL_ID, FUNASR_MODEL_ID])(
     'keeps failed %s input for retry and deletes it on success',
     async (modelId) => {
-      if (modelId === WINDOWS_ASR_MODEL_ID)
+      if (modelId === FUNASR_MODEL_ID)
         vi.stubGlobal(
           'process',
           Object.defineProperties(Object.create(process), { platform: { value: 'win32' }, arch: { value: 'x64' } })
@@ -1760,7 +1754,12 @@ describe('VoiceSessionService file and admission contract', () => {
       expect((await files.read(input.fileEntryId, { encoding: 'binary' })).content).toEqual(webm)
       const result = await service.transcribe(a, { ...input, requestId: randomUUID() })
       expect(result.text).toBe('private-transcript')
-      expect(native.transcribe).toHaveBeenLastCalledWith(modelId, webm, { language: 'en-US' }, expect.any(AbortSignal))
+      expect(native.transcribe).toHaveBeenLastCalledWith(
+        modelId,
+        webm,
+        { language: undefined },
+        expect.any(AbortSignal)
+      )
       expect(fileEntryService.findById(input.fileEntryId)).toBeNull()
     }
   )
@@ -1798,7 +1797,7 @@ describe('VoiceSessionService file and admission contract', () => {
       service.speech(owner(), {
         sessionId: randomUUID(),
         requestId: randomUUID(),
-        modelId: APPLE_TTS_MODEL_ID,
+        modelId: QWEN3_TTS_MODEL_ID,
         text: 'private-text',
         voice: 'exact'
       })
@@ -1964,7 +1963,7 @@ describe('VoiceSessionService file and admission contract', () => {
     expect(fileEntryService.findById(input.fileEntryId)).toBeNull()
   })
 
-  it('resolves omitted speech model to Windows x64 and returns its owned WAV', async () => {
+  it('resolves omitted speech model to Kokoro and returns its owned WAV', async () => {
     vi.stubGlobal(
       'process',
       Object.defineProperties(Object.create(process), {
@@ -1973,7 +1972,7 @@ describe('VoiceSessionService file and admission contract', () => {
       })
     )
     native.speech.mockImplementation(async (modelId, _text, options) => {
-      if (modelId !== WINDOWS_TTS_MODEL_ID || options.speed !== 1.5) throw new VoiceRuntimeError('unsupported')
+      if (modelId !== KOKORO_TTS_MODEL_ID || options.speed !== 1.5) throw new VoiceRuntimeError('unsupported')
       return { audio: wav(), mediaType: 'audio/wav' }
     })
     const input = {
@@ -1985,7 +1984,7 @@ describe('VoiceSessionService file and admission contract', () => {
     }
     const result = await service.speech(a, input)
     expect(await outputBytes(result.output.id)).toEqual(new Uint8Array(wav()))
-    expect(service.listModels().defaultSpeechModelId).toBe(WINDOWS_TTS_MODEL_ID)
+    expect(service.listModels().defaultSpeechModelId).toBe(KOKORO_TTS_MODEL_ID)
     await service.discard(a, input.sessionId)
     expect((await outputResponse(result.output.id)).status).toBe(404)
   })
@@ -2032,7 +2031,7 @@ describe('VoiceSessionService file and admission contract', () => {
       service.speech(a, {
         sessionId: randomUUID(),
         requestId: randomUUID(),
-        modelId: APPLE_TTS_MODEL_ID,
+        modelId: QWEN3_TTS_MODEL_ID,
         text: 'speech',
         voice: 'exact'
       })
@@ -2043,7 +2042,7 @@ describe('VoiceSessionService file and admission contract', () => {
     const input = {
       sessionId: randomUUID(),
       requestId: randomUUID(),
-      modelId: APPLE_TTS_MODEL_ID,
+      modelId: QWEN3_TTS_MODEL_ID,
       text: 'private-text',
       voice: 'exact'
     }
@@ -2072,7 +2071,7 @@ describe('VoiceSessionService file and admission contract', () => {
     await service.speech(a, input)
 
     expect(native.speech.mock.calls[0]?.slice(0, 3)).toEqual([
-      APPLE_TTS_MODEL_ID,
+      KOKORO_TTS_MODEL_ID,
       'private-speed-canary',
       { voice: 'exact', language: 'en-US', speed: expectedSpeed }
     ])
@@ -2082,7 +2081,7 @@ describe('VoiceSessionService file and admission contract', () => {
     const input = {
       sessionId: randomUUID(),
       requestId: randomUUID(),
-      modelId: APPLE_TTS_MODEL_ID,
+      modelId: QWEN3_TTS_MODEL_ID,
       text: 'private-text',
       voice: 'exact'
     }
@@ -2274,13 +2273,13 @@ describe('VoiceSessionService file and admission contract', () => {
           finishes.push(() => resolve({ status: 'ready' }))
         })
     )
-    const probe = service.status(a, { modelId: APPLE_ASR_MODEL_ID })
+    const probe = service.status(a, { modelId: FUNASR_MODEL_ID })
     const outcome = probe.then(
       () => 'success',
       (error: VoiceRuntimeError) => error.reason
     )
     const other = owner()
-    const simultaneous = service.status(other, { modelId: APPLE_ASR_MODEL_ID }).then(
+    const simultaneous = service.status(other, { modelId: FUNASR_MODEL_ID }).then(
       () => 'success',
       (error: VoiceRuntimeError) => error.reason
     )

@@ -1,17 +1,7 @@
 const { signAsync } = require('@electron/osx-sign')
-const path = require('node:path')
-
-const helperEntitlements = path.resolve(__dirname, '../..', 'build', 'entitlements.system-speech.plist')
 
 function createOptionsForFile(appPath, originalOptionsForFile) {
-  const helperPath = path.join(appPath, 'Contents', 'Helpers', 'cherry-system-speech')
-
-  return (filePath) => {
-    const options = originalOptionsForFile?.(filePath)
-    if (filePath !== helperPath) return options
-
-    return { ...options, entitlements: helperEntitlements }
-  }
+  return (filePath) => originalOptionsForFile?.(filePath)
 }
 
 async function signMacApp(configuration, signer = signAsync) {

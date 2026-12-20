@@ -74,7 +74,6 @@ export default defineConfig({
     'src/main/services/nutstore/sso/lib/**',
     'src/renderer/ui/**',
     'packages/**/dist',
-    'native/system-speech/dist',
     'scripts/data-classify/**',
     '.conductor/**',
     'src/renderer/routeTree.gen.ts',

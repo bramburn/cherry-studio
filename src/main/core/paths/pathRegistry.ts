@@ -60,7 +60,6 @@ export function buildPathRegistry() {
   const appExtraResources = process.resourcesPath
   // `resources/` inside asar (bundled assets) — distinct from appExtraResources
   const appRootResources = path.join(app.getAppPath(), 'resources')
-  const voiceHelperFilename = process.platform === 'win32' ? 'cherry-system-speech.exe' : 'cherry-system-speech'
 
   return Object.freeze({
     // -- A. cherry.* — CHERRY_HOME infrastructure --
@@ -393,19 +392,6 @@ export function buildPathRegistry() {
       'voice',
       createHash('sha256').update(path.resolve(appUserData)).digest('hex')
     ),
-    'feature.voice.helper_file': app.isPackaged
-      ? process.platform === 'darwin'
-        ? path.join(appExtraResources, '..', 'Helpers', voiceHelperFilename)
-        : path.join(appExtraResources, 'system-speech', voiceHelperFilename)
-      : path.join(
-          app.getAppPath(),
-          'native',
-          'system-speech',
-          'dist',
-          'native',
-          `${process.platform}-${process.arch}`,
-          voiceHelperFilename
-        ),
     // FileManager's `withTempCopy` escape hatch parent dir; each call mkdtemps a
     // unique sub-directory under here.
     'feature.files.tempcopy.temp': path.join(appTemp, 'files-tempcopy'),
@@ -573,7 +559,6 @@ const NO_ENSURE = [
   'app.exe_file',
   'app.portable_executable',
   'app.extra_resources',
-  'feature.voice.helper_file',
   'feature.terminal.scope_helper_file',
   'feature.terminal.ghostty',
   'feature.terminal.integration',

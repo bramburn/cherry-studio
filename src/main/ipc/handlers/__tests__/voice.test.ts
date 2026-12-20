@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { IpcRouter } from '@main/ipc/IpcRouter'
-import { APPLE_ASR_MODEL_ID, TranscriptionLanguageSource } from '@shared/ai/localVoice'
+import { FUNASR_MODEL_ID, TranscriptionLanguageSource } from '@shared/ai/localVoice'
 import type { InternalFileEntry } from '@shared/data/types/file'
 import { IpcError, IpcErrorCode } from '@shared/ipc/errors/IpcError'
 import { voiceRequestSchemas } from '@shared/ipc/schemas/voice'
@@ -58,7 +58,7 @@ const transcription = {
   sessionId: input.sessionId,
   requestId: input.requestId,
   fileEntryId: '00000000-0000-4000-8000-000000000003',
-  modelId: 'local-voice::apple-system-asr' as const,
+  modelId: 'local-voice::funasr-nano' as const,
   language: { source: TranscriptionLanguageSource.Explicit, locale: 'en-US' }
 }
 const recording = {
@@ -151,22 +151,22 @@ describe('Voice handlers through real IpcRouter', () => {
     expect(boundary.openMicrophoneSettings).not.toHaveBeenCalled()
   })
 
-  it('lists Apple transcription locales for a managed window', async () => {
+  it('lists transcription locales for a managed window', async () => {
     const webContents = { id: 10, isDestroyed: () => false }
     const owner = { windowId: 'owner', webContents }
     boundary.window.mockReturnValue({ webContents })
     boundary.listTranscriptionLocales.mockResolvedValue({ supported: ['en-US', 'zh-CN'], installed: ['en-US'] })
 
     await expect(
-      router.dispatch('ai.transcription.locales.list', { modelId: APPLE_ASR_MODEL_ID }, { senderId: 'owner' })
+      router.dispatch('ai.transcription.locales.list', { modelId: FUNASR_MODEL_ID }, { senderId: 'owner' })
     ).resolves.toEqual({
       supported: ['en-US', 'zh-CN'],
       installed: ['en-US']
     })
-    expect(boundary.listTranscriptionLocales).toHaveBeenCalledWith(owner, APPLE_ASR_MODEL_ID)
+    expect(boundary.listTranscriptionLocales).toHaveBeenCalledWith(owner, FUNASR_MODEL_ID)
   })
 
-  it.each(['local-voice::apple-system-asr', 'local-voice::windows-system-asr'])(
+  it.each(['local-voice::funasr-nano', 'local-voice::qwen3-asr-1.7b'])(
     'dispatches a FileEntry transcription with the managed owner for %s',
     async (modelId) => {
       const webContents = { id: 10, isDestroyed: () => false }
@@ -247,7 +247,7 @@ describe('Voice handlers through real IpcRouter', () => {
   it.each([
     ['an out-of-range speed', { speed: 2.01 }],
     ['a non-finite speed', { speed: Number.POSITIVE_INFINITY }],
-    ['a transcription model', { modelId: 'local-voice::apple-system-asr' }]
+    ['a transcription model', { modelId: 'local-voice::funasr-nano' }]
   ])('rejects speech input containing %s before invoking the handler', async (_label, invalid) => {
     await expectValidationFailure(
       router.dispatch('ai.speech.generate', { ...input, ...invalid }, { senderId: 'owner' })
@@ -260,7 +260,7 @@ describe('Voice handlers through real IpcRouter', () => {
       sessionId: input.sessionId,
       requestId: input.requestId,
       text: 'hello',
-      modelId: 'local-voice::apple-system-tts'
+      modelId: 'local-voice::kokoro-v1.1'
     }
     await expectValidationFailure(router.dispatch('ai.speech.generate', withoutVoice, { senderId: 'owner' }))
     expect(boundary.speech).not.toHaveBeenCalled()

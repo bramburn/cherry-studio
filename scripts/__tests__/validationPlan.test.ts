@@ -84,7 +84,6 @@ describe('validation selection', () => {
   it.each([
     'src/main/services/file/FileService.ts',
     'src/shared/utils/file/path.ts',
-    'native/system-speech/src/SystemSpeechNativeClient.ts',
     'packages/provider-registry/src/registry-loader.ts',
     'packages/remote-transport/src/socket.ts',
     'packages/agent-runtime/src/contracts.ts',
@@ -121,7 +120,6 @@ describe('validation selection', () => {
     ['packages/ai-sdk-provider/src/model.ts', ['ai-sdk-provider', 'aiCore', 'main', 'renderer']],
     ['packages/remote-protocol/src/agent.ts', ['remote-protocol', 'remote-transport', 'main', 'renderer']],
     ['packages/remote-transport/src/socket.ts', ['remote-transport', 'main', 'renderer']],
-    ['native/system-speech/src/SystemSpeechNativeClient.ts', ['system-speech', 'main', 'preload']],
     ['packages/sandbox/src/host/SandboxManager.ts', ['sandbox', 'main', 'preload']],
     ['packages/ui/src/button.tsx', ['ui', 'file-preview', 'renderer']],
     ['packages/file-preview/src/Preview.tsx', ['file-preview', 'renderer']],
@@ -159,21 +157,6 @@ describe('validation selection', () => {
       expect(selectedGroups(plan).platform).toBe(true)
     }
   })
-  it('typechecks system speech and its Main consumers without selecting unrelated Renderer tests', () => {
-    const plan = createPlan(['native/system-speech/src/SystemSpeechNativeClient.ts'])
-    expect(plan.tasks).toContain('types-system-speech')
-    expect(plan.tasks).toContain('types-node')
-    expect(plan.projects).not.toContain('renderer')
-    expect(selectedGroups(plan).platform).toBe(true)
-  })
-  it.each(['pnpm-lock.yaml', 'src/shared/types/voice.ts'])(
-    'keeps system speech tests and typechecks in shared or full validation: %s',
-    (file) => {
-      const plan = createPlan([file])
-      expect(plan.projects).toContain('system-speech')
-      expect(plan.tasks).toContain('types-system-speech')
-    }
-  )
   it('checks portable previews after their browser setup changes without depending on the desktop setup', () => {
     expect(createPlan(['tests/file-preview.setup.ts']).projects).toContain('file-preview')
     expect(createPlan(['tests/renderer.setup.ts']).projects).not.toContain('file-preview')
@@ -443,7 +426,7 @@ describe('validation execution', () => {
           npm_execpath: pnpm,
           COMMAND_LOG: log,
           VALIDATION_WORKSPACE_PREPARED: prepared,
-          VALIDATION_PLAN: JSON.stringify(createPlan(['native/system-speech/src/SystemSpeechNativeClient.ts']))
+          VALIDATION_PLAN: JSON.stringify(createPlan(['packages/sandbox/src/host/SandboxManager.ts']))
         },
         encoding: 'utf8'
       })
@@ -455,10 +438,10 @@ describe('validation execution', () => {
       if (prepared === 'true') expect(commands).not.toContainEqual(['run', 'postinstall'])
       else expect(commands[0]).toEqual(['run', 'postinstall'])
       if (group === 'types') {
-        expect(commands).toContainEqual(['--filter', '@cherrystudio/system-speech', 'typecheck'])
+        expect(commands).toContainEqual(['--filter', '@cherrystudio/sandbox', 'typecheck'])
       } else {
         const test = commands.find((command) => command[0] === 'exec' && command[1] === 'vitest')!
-        if (group !== 'main') expect(test).toContain('system-speech')
+        if (group !== 'main') expect(test).toContain('sandbox')
         if (group === 'main')
           expect(test).toEqual(['exec', 'vitest', 'run', '--project', 'main', '--project', 'preload'])
       }

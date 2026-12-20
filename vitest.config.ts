@@ -193,14 +193,6 @@ export default defineConfig({
       {
         extends: true,
         test: {
-          name: 'system-speech',
-          environment: 'node',
-          include: ['native/system-speech/tests/**/*.test.ts']
-        }
-      },
-      {
-        extends: true,
-        test: {
           name: 'sandbox',
           environment: 'node',
           include: ['packages/sandbox/tests/**/*.test.ts'],

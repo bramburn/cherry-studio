@@ -2,7 +2,7 @@ const { createHash } = require('node:crypto')
 const { createRequire } = require('node:module')
 const { Arch } = require('electron-builder')
 const { rebuild } = require('@electron/rebuild')
-const { execFileSync, execSync } = require('child_process')
+const { execSync } = require('child_process')
 const fs = require('fs')
 const path = require('path')
 const { parse } = require('yaml')
@@ -221,46 +221,6 @@ const assertPrebuiltPackages = (platform, arch) => {
 exports.assertPrebuiltPackages = assertPrebuiltPackages
 exports.keepPackages = keepPackages
 
-function prepareSystemSpeechHelper(
-  context,
-  buildNativeHelper = require('../../native/system-speech/scripts/build-native.cjs').buildNativeHelper
-) {
-  const platform = platformToArch[context.packager.platform.name]
-  const arch = Arch[context.arch]
-  if (platform === 'darwin') {
-    buildNativeHelper(arch, platform)
-  } else if (platform === 'win32') {
-    const config = context.packager.config.win
-    const destination = 'system-speech/cherry-system-speech.exe'
-    const resources = (config.extraResources ?? []).filter((resource) => resource.to !== destination)
-    if (arch === 'x64') {
-      buildNativeHelper(arch, platform)
-      resources.push({
-        from: 'native/system-speech/dist/native/win32-x64/cherry-system-speech.exe',
-        to: destination
-      })
-    }
-    config.extraResources = resources
-  }
-}
-exports.prepareSystemSpeechHelper = prepareSystemSpeechHelper
-
-function stripMacMiseSymbols(projectDir, arch) {
-  const binaryPath = path.join(projectDir, 'resources', 'binaries', `darwin-${arch}`, 'mise')
-  const temporaryDir = fs.mkdtempSync(path.join(projectDir, '.mise-'))
-  const strippedPath = path.join(temporaryDir, 'mise')
-  try {
-    // Replace the bundled path atomically because it can still be a hard link to the dev cache.
-    execFileSync('xcrun', ['strip', '-x', '-o', strippedPath, binaryPath], { stdio: 'inherit' })
-    // Apple silicon requires a valid binary signature even when the app is unsigned.
-    execFileSync('codesign', ['--force', '--sign', '-', strippedPath], { stdio: 'inherit' })
-    fs.renameSync(strippedPath, binaryPath)
-  } finally {
-    fs.rmSync(temporaryDir, { recursive: true, force: true })
-  }
-}
-exports.stripMacMiseSymbols = stripMacMiseSymbols
-
 function stageOpenCv({ config, projectDir, info }) {
   const to = 'node_modules/@techstark/opencv-js/dist'
   // The same builder config is reused for both architectures.
@@ -343,8 +303,6 @@ exports.default = async function (context) {
   const platformName = context.packager.platform.name
   const platform = platformToArch[platformName]
 
-  prepareSystemSpeechHelper(context)
-
   await prepareNativeModulesForElectron(context)
   buildSelectionPanel({ platform, arch })
   buildExternalApp({ platform, arch, packaging: true })
@@ -358,7 +316,6 @@ exports.default = async function (context) {
   })
   // Fail the build rather than ship a half-empty resources/binaries/<platform>.
   require('../download-binaries').verifyBundledBinaries(platform, arch)
-  if (platform === 'darwin') stripMacMiseSymbols(context.packager.projectDir, arch)
 
   const excludePackages = async (packagesToExclude) => {
     // 从项目根目录的 electron-builder.yml 读取 files 配置，避免多次覆盖配置导致出错

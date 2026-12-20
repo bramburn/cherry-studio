@@ -48,16 +48,12 @@ import {
 import { cn } from '@renderer/utils/style'
 import { isVoiceRecognitionOff, VOICE_RECOGNITION_OFF } from '@renderer/utils/voiceRecognitionPreference'
 import {
-  APPLE_ASR_MODEL_ID,
-  APPLE_TTS_MODEL_ID,
   FUNASR_MODEL_ID,
   QWEN3_ASR_MODEL_ID,
   DOWNLOADABLE_TRANSCRIPTION_BUNDLES,
   QWEN3_TTS_MODEL_ID,
   KOKORO_TTS_MODEL_ID,
   DOWNLOADABLE_SPEECH_BUNDLES,
-  WINDOWS_ASR_MODEL_ID,
-  WINDOWS_TTS_MODEL_ID,
   type LocalSpeechModelId,
   type LocalVoiceModelDescriptor,
   isTranscriptionModelId,
@@ -116,14 +112,10 @@ const SPEECH_PREFERENCE_KEYS = {
   language: 'feature.voice.speech.language'
 } as const
 const MODEL_LABEL_KEYS: Record<LocalVoiceModelId, string> = {
-  [APPLE_ASR_MODEL_ID]: 'settings.voice.model.apple_asr',
-  [APPLE_TTS_MODEL_ID]: 'settings.voice.model.apple_tts',
   [QWEN3_TTS_MODEL_ID]: 'settings.voice.model.qwen3_tts',
   [KOKORO_TTS_MODEL_ID]: 'settings.voice.model.kokoro_tts',
   [FUNASR_MODEL_ID]: 'settings.voice.model.funasr',
-  [QWEN3_ASR_MODEL_ID]: 'settings.voice.model.qwen3_asr',
-  [WINDOWS_ASR_MODEL_ID]: 'settings.voice.model.windows_asr',
-  [WINDOWS_TTS_MODEL_ID]: 'settings.voice.model.windows_tts'
+  [QWEN3_ASR_MODEL_ID]: 'settings.voice.model.qwen3_asr'
 }
 
 function statusKey(status: StatusState): string {
@@ -1209,12 +1201,6 @@ function VoiceSettings() {
                   {option.label}
                 </SelectItem>
               ))}
-              {configuredSpeechModel === APPLE_TTS_MODEL_ID || configuredSpeechModel === WINDOWS_TTS_MODEL_ID ? (
-                <>
-                  <SelectSeparator />
-                  <SelectItem value={SYSTEM_SETTINGS_VALUE}>{t('settings.voice.resources.open_settings')}</SelectItem>
-                </>
-              ) : null}
             </SelectContent>
           </Select>
         </SettingRow>

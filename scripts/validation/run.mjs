@@ -77,7 +77,7 @@ const tasks = plan.tasks.filter(
 )
 const projects =
   values.group === 'platform' && plan.platform
-    ? ['main', 'shared', 'system-speech']
+    ? ['main', 'shared']
     : plan.projects.filter((project) => {
         if (!values.group || values.group === 'tests') return true
         if (values.group === 'main') return ['main', 'preload'].includes(project)
@@ -116,17 +116,7 @@ if (projects.length) {
     if (!platform) throw new Error('Native validation requires a Windows or macOS host')
     const files = execFileSync(
       'git',
-      [
-        'ls-files',
-        '-z',
-        '--cached',
-        '--others',
-        '--exclude-standard',
-        '--',
-        'src/main',
-        'src/shared',
-        'native/system-speech'
-      ],
+      ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', 'src/main', 'src/shared'],
       { cwd: root, encoding: 'utf8' }
     )
       .split('\0')
@@ -157,8 +147,6 @@ if (projects.length) {
     } finally {
       rmSync(reportDirectory, { recursive: true, force: true })
     }
-    run(['--filter', '@cherrystudio/system-speech', 'build:native'])
-    run(['--filter', '@cherrystudio/system-speech', `smoke:${platform}`])
     run([
       'exec',
       'vitest',

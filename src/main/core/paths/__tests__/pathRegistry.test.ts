@@ -160,28 +160,6 @@ describe('buildPathRegistry', () => {
     expect(voiceTemp('/profiles/first/./CherryStudio')).toBe(first)
   })
 
-  it.each([
-    ['win32', 'x64', false, '/mock/app/native/system-speech/dist/native/win32-x64/cherry-system-speech.exe'],
-    ['win32', 'x64', true, '/mock/resources/system-speech/cherry-system-speech.exe'],
-    ['darwin', 'arm64', false, '/mock/app/native/system-speech/dist/native/darwin-arm64/cherry-system-speech'],
-    ['darwin', 'x64', true, '/mock/Cherry Studio.app/Contents/Helpers/cherry-system-speech'],
-    ['darwin', 'arm64', true, '/mock/Cherry Studio.app/Contents/Helpers/cherry-system-speech']
-  ] as const)('resolves the %s/%s packaged=%s system speech helper', (platform, arch, packaged, expected) => {
-    vi.stubGlobal(
-      'process',
-      Object.defineProperties(Object.create(process), {
-        platform: { value: platform },
-        arch: { value: arch },
-        resourcesPath: {
-          value: platform === 'darwin' ? '/mock/Cherry Studio.app/Contents/Resources' : '/mock/resources'
-        }
-      })
-    )
-    packagedState.value = packaged
-    expect(buildPathRegistry()['feature.voice.helper_file']).toBe(path.normalize(expected))
-    expect(shouldAutoEnsure('feature.voice.helper_file')).toBe(false)
-  })
-
   it('keeps the database and restore journal together under userData Data', () => {
     const registry = buildPathRegistry()
     const dataRoot = path.join('/mock/userData', 'Data')

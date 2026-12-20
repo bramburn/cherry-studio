@@ -109,3 +109,6 @@ YOUR_MEMORY_FILE_PATH
 .omo/
 
 /native/external-app/build/
+
+# Electron native-module build cache (see scripts/packaging/before-pack.js)
+.cache/

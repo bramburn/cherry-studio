@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { KOKORO_TTS_MODEL_ID } from '@shared/ai/localVoice'
 import type { VoiceSessionState } from '@shared/ipc/schemas/voice'
 
 import {
@@ -88,7 +89,7 @@ class FakeVoiceService {
   readonly initialize = vi.fn(async (): Promise<void> => undefined)
   readonly readSpeechPreferenceInput = vi.fn(
     async (): ReturnType<VoiceService['readSpeechPreferenceInput']> => ({
-      modelId: 'local-voice::apple-system-tts' as const,
+      modelId: KOKORO_TTS_MODEL_ID,
       voice: 'configured-voice',
       language: 'zh-CN',
       speed: 0.75
@@ -203,7 +204,7 @@ describe('SpeechPlaybackService planning and playback', () => {
       await vi.waitFor(() => expect(voice[boundary]).toHaveBeenCalled())
 
       await service.stopAutoRead()
-      resolve({ modelId: 'local-voice::apple-system-tts', voice: 'configured-voice', speed: 1 })
+      resolve({ modelId: KOKORO_TTS_MODEL_ID, voice: 'configured-voice', speed: 1 })
       await aborted
 
       expect(voice.generateSpeech).not.toHaveBeenCalled()
@@ -225,7 +226,7 @@ describe('SpeechPlaybackService planning and playback', () => {
       const aborted = expect(starting).rejects.toMatchObject({ reason: 'aborted' })
       await vi.waitFor(() => expect(voice[stage]).toHaveBeenCalled())
       controller.abort()
-      resolve({ modelId: 'local-voice::apple-system-tts', voice: 'configured-voice', speed: 1 })
+      resolve({ modelId: KOKORO_TTS_MODEL_ID, voice: 'configured-voice', speed: 1 })
       await aborted
       expect(voice.generateSpeech).not.toHaveBeenCalled()
       expect(service.getSnapshot().phase).toBe('idle')
@@ -235,7 +236,7 @@ describe('SpeechPlaybackService planning and playback', () => {
   it('keeps the resolved voice for all chunks and refreshes it for the next playback', async () => {
     const { service, voice, audios } = createHarness({ chunks: ['first', 'second'] })
     voice.readSpeechPreferenceInput.mockResolvedValue({
-      modelId: 'local-voice::apple-system-tts',
+      modelId: KOKORO_TTS_MODEL_ID,
       language: 'zh-CN',
       speed: 1
     })
@@ -250,7 +251,7 @@ describe('SpeechPlaybackService planning and playback', () => {
         result: Promise.resolve({
           sessionId,
           requestId,
-          resolved: { modelId: 'local-voice::apple-system-tts', voice: selected, language: 'zh-CN', speed: 1 },
+          resolved: { modelId: KOKORO_TTS_MODEL_ID, voice: selected, language: 'zh-CN', speed: 1 },
           output: {
             kind: 'audio',
             id: `file-${synthesizedVoices.length}`,
@@ -362,7 +363,7 @@ describe('SpeechPlaybackService planning and playback', () => {
     await vi.waitFor(() => expect(voice.readSpeechPreferenceInput).toHaveBeenCalled())
 
     voice.emitInterruption()
-    resolve({ modelId: 'local-voice::apple-system-tts', voice: 'configured-voice', speed: 1 })
+    resolve({ modelId: KOKORO_TTS_MODEL_ID, voice: 'configured-voice', speed: 1 })
     await aborted
 
     expect(voice.generateSpeech).not.toHaveBeenCalled()
@@ -532,7 +533,7 @@ describe('SpeechPlaybackService planning and playback', () => {
     expect(voice.readSpeechPreferenceInput).toHaveBeenCalledOnce()
     expect(voice.generateSpeech).toHaveBeenCalledWith(
       expect.objectContaining({
-        modelId: 'local-voice::apple-system-tts',
+        modelId: KOKORO_TTS_MODEL_ID,
         voice: 'configured-voice',
         language: 'zh-CN',
         speed: 0.75,

@@ -4,7 +4,7 @@ The [terminal process scope](terminal-scope/README.md) supplies per-resource sup
 
 [File associations](external-app/README.md) use a cross-platform Node-API addon.
 
-[System speech](system-speech/README.md) provides the macOS and Windows voice helpers.
+The former system-speech helper (macOS/Windows OS voice) was removed on 2026-12-19 because its Windows build requires the VS C++ ATL toolchain; see `changelog.md`.
 
 ## Selection Assistant native panel
 

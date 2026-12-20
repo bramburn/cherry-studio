@@ -116,7 +116,7 @@ export const overrides = [
     }
   },
   {
-    files: ['packages/*/src/**/*.{ts,tsx}', 'native/system-speech/src/**/*.{ts,tsx}'],
+    files: ['packages/*/src/**/*.{ts,tsx}'],
     excludeFiles: [...RUNTIME_PACKAGES.map((name) => `packages/${name}/**`), '**/*.test.*', '**/__tests__/**'],
     rules: { 'barrel/closed': 'error' }
   }

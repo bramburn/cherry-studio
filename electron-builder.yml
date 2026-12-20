@@ -148,10 +148,9 @@ extraResources:
   - from: "node_modules/pdfjs-dist/standard_fonts"
     to: "pdfjs/standard_fonts"
 win:
-  executableName: Cherry Studio
+  executableName: plumstudio
   artifactName: ${productName}-${version}-${arch}-setup.${ext}
   extraResources:
-    # before-pack adds system-speech only for x64; extraResources .exe files use signtoolOptions below.
     - from: "node_modules/@aiany/sqlite-vec-windows-${arch}/vec0.dll"
       to: "app.asar.unpacked/node_modules/@aiany/sqlite-vec-windows-${arch}/vec0.dll"
   target:
@@ -186,9 +185,6 @@ mac:
     - "out/renderer/assets/*.{wasm,ttf,woff,woff2}"
     - ".opencv-*/opencv.{js,wasm}" # asarUnpack matches the staging path before the file set is relocated.
     - "node_modules/tesseract.js-core/*.wasm"
-  extraFiles:
-    - from: native/system-speech/dist/native/darwin-${arch}/cherry-system-speech
-      to: Helpers/cherry-system-speech
   entitlementsInherit: build/entitlements.mac.plist
   sign: scripts/packaging/mac-sign.js
   notarize: false
@@ -230,7 +226,7 @@ toolsets:
   appimage: "1.0.3"
 linux:
   artifactName: ${productName}-${version}-${arch}.${ext}
-  executableName: CherryStudio
+  executableName: plumstudio
   target:
     - target: AppImage
     - target: deb

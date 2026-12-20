@@ -51,7 +51,6 @@ export const testProjects = [
   'remote-protocol',
   'remote-transport',
   'gen-ui-protocol',
-  'system-speech',
   'sandbox',
   'protocol',
   'plugin-sdk',
@@ -103,7 +102,6 @@ export const checkTasks = {
   'types-remote-protocol': { group: 'types', args: ['--filter', '@cherrystudio/remote-protocol', 'typecheck'] },
   'types-remote-transport': { group: 'types', args: ['--filter', '@cherrystudio/remote-transport', 'typecheck'] },
   'types-gen-ui-protocol': { group: 'types', args: ['--filter', '@cherrystudio/gen-ui-protocol', 'typecheck'] },
-  'types-system-speech': { group: 'types', args: ['--filter', '@cherrystudio/system-speech', 'typecheck'] },
   'types-web-search': { group: 'types', args: ['--filter', '@cherrystudio/web-search', 'typecheck'] },
   'types-file-preview': { group: 'types', args: ['--filter', '@cherrystudio/file-preview', 'typecheck'] },
   'types-cherry-avatar': { group: 'types', args: ['--filter', '@cherrystudio/cherry-avatar', 'typecheck'] },
@@ -148,7 +146,6 @@ const consumers = {
   'remote-protocol': ['remote-protocol', 'remote-transport', 'shared', 'scripts', 'main', 'preload', 'renderer'],
   'remote-transport': ['remote-transport', 'main', 'preload', 'renderer'],
   'gen-ui-protocol': ['gen-ui-protocol', 'ui', 'file-preview', 'renderer'],
-  'system-speech': ['system-speech', 'main', 'preload'],
   sandbox: ['sandbox', 'main', 'preload'],
   protocol: ['protocol', 'plugin-sdk', 'plugins', 'main', 'renderer'],
   'plugin-sdk': ['plugin-sdk', 'plugins', 'main', 'renderer'],
@@ -197,7 +194,6 @@ function scopeFor(file) {
   if (file.startsWith('plugins/')) return 'plugins'
   const process = /^src\/(main|renderer|shared)\//.exec(file)?.[1]
   if (process) return process
-  if (file.startsWith('native/system-speech/')) return 'system-speech'
   const pkg = /^packages\/([^/]+)\//.exec(file)?.[1]
   return pkg && consumers[pkg] ? pkg : 'all'
 }
@@ -259,7 +255,6 @@ export function createPlan(files, fullReason) {
     if (affected.includes('remote-transport')) add('types-remote-transport', file)
     if (affected.includes('gen-ui-protocol')) add('types-gen-ui-protocol', file)
     if (affected.includes('sandbox')) add('types-sandbox', file)
-    if (affected.includes('system-speech')) add('types-system-speech', file)
     if (affected.includes('web-search')) add('types-web-search', file)
     if (affected.includes('file-preview')) add('types-file-preview', file)
     if (affected.includes('cherry-avatar')) add('types-cherry-avatar', file)
