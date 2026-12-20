@@ -2,6 +2,14 @@
 
 Fork-specific build and packaging changes. Append a brief summary when modifying build config.
 
+## 2026-12-20 — Rename build artifacts to Plum Studio
+
+- `electron-builder.yml`: `productName: Cherry Studio` → `Plum Studio`. That one key drives the Windows artifact filenames, the NSIS install directory, the Start Menu shortcut (`nsis.shortcutName`) and the Add/Remove Programs entry (`nsis.uninstallDisplayName`), because all of them expand `${productName}`.
+- Unchanged on purpose: `win.executableName: plumstudio` (inner binary), `appId`, `nsis.guid` (in-place upgrade identity) and the `cherrystudio://` protocol scheme.
+- Result of `pnpm build:win:x64`: `dist/Plum-Studio-2.2.8-win-x64-setup.exe` and `dist/Plum-Studio-2.2.8-win-x64-portable.exe` (previously `Cherry-Studio-…`); `dist/win-unpacked/plumstudio.exe` is unaffected.
+- Naming chain for any future rename: `productName` → `artifactName` macro (leaves the space, e.g. `Plum Studio-2.2.8-x64-portable.exe`) → `artifactBuildCompleted` hook (`scripts/packaging/artifact-build-completed.js`), which converts spaces to dashes and inserts the `win`/`mac`/`linux` segment to produce the final `Plum-Studio-2.2.8-win-x64-portable.exe`.
+- Still reads "Cherry" (not in scope of this change): packaged `package.json` `name`, so `app.getName()` still returns `CherryStudio` for window titles/menus; `linux.desktop.entry.Name`; the `mac.extendInfo` permission strings; `protocols[].name`; and the hardcoded `productName: 'Cherry Studio'` in `scripts/release/select-release-upload.js` and `scripts/release/merge-mac-manifests.js`, which would mis-compute expected release asset names if the upstream release flow is ever run.
+
 ## 2026-12-19 — Remove native system-speech helper from all builds
 
 - Removed the `native/system-speech` workspace package (Swift + C++ speech helper, `SystemSpeechNativeClient`, tests, build scripts) and its workspace entry in `pnpm-workspace.yaml`, dependency in `package.json`, vitest project, oxlint ignore, and `build/entitlements.system-speech.plist`.

@@ -72,6 +72,6 @@ Put new main-process packages in `devDependencies` so the build bundles them. Us
 
 ## Fork-specific notes
 
-- Executable name: plumstudio (fork build, avoids clash with original Cherry Studio)
+- Executable name: plumstudio; product/artifact name: Plum Studio (fork build, avoids clash with original Cherry Studio). `productName` in electron-builder.yml drives artifact filenames, install dir, shortcut and uninstall entry.
 - Build changes summary: append brief summary to changelog.md when modifying build config
 - After implementing changes, update changelog.md and if no dedicated skill or AGENTS.md entry exists, document the change in a file/folder specific skill or in AGENTS.md to aid future AI agent sessions.
