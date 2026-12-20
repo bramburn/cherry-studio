@@ -204,6 +204,7 @@ export const getThemeModeLabelKey = (key: string): string => {
 const sidebarIconKeyMap = {
   scheduled_tasks: 'settings.scheduledTasks.title',
   assistants: 'title.chat',
+  batch_chat: 'title.batch_chat',
   agents: 'title.work',
   paintings: 'title.paintings',
   marketplace: 'extensions.title',
@@ -227,6 +228,7 @@ export const getSidebarIconLabelKey = (key: string): string => {
 const sidebarFavoriteKeyMap = {
   scheduled_tasks: 'settings.scheduledTasks.title',
   assistants: 'assistants.title',
+  batch_chat: 'title.batch_chat',
   agents: 'title.work',
   store: 'assistants.presets.title',
   paintings: 'title.paintings',

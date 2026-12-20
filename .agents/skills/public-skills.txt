@@ -17,3 +17,4 @@ product-guide
 gh-attach
 verification
 cherry-settings-ui
+ai-request-pipeline

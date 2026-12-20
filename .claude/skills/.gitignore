@@ -4,6 +4,7 @@
 !.gitignore
 !README*.md
 !agent-notes
+!ai-request-pipeline
 !cherry-electron-dev
 !cherry-regression-test
 !cherry-settings-ui

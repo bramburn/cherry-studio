@@ -2,6 +2,24 @@
 
 Fork-specific build and packaging changes. Append a brief summary when modifying build config.
 
+## 2026-12-20 — Rebrand all app icon variations to the new fork mark
+
+- New source art: `scripts/app-icon-source.png` (1024×1024 dark squircle with the purple heart/swirl mark, transparent corners), new generator `scripts/generate-app-icons.mjs` (node + sharp). Regenerate everything with `node scripts/generate-app-icons.mjs`; documented in AGENTS.md fork notes.
+- Regenerated at their existing paths so no import/reference changes were needed: `build/icon.png` (BrowserWindow/SubWindow window icon), `build/logo.png`, `build/icons/{16,24,32,48,64,128,256,512,1024}.png` (linux), `build/icon.ico` (windows exe/window icon, 16–256 PNG-compressed entries — the previous ICO only carried 16/32/48/256), `build/icon.icns` (macOS, PNG entries ic11/ic12/ic13/ic14 + ic07/ic08/ic09/ic10; upstream's raw ARGB ic04/ic05 entries are dropped, ic11/ic12 cover those sizes), `build/tray_icon.png` (66×66 colour tray for windows/linux), `build/tray_icon_light.png` / `build/tray_icon_dark.png` (macOS menu-bar template silhouettes, white/black, derived by a saturation+luminance mask since the art is a bright mark on a near-black square), and `src/renderer/assets/images/logo.png` (renderer logo: startup splash, about, help menu, selection toolbar, extensions page).
+- Not touched: `cherry-text-logo.svg` wordmark and the "Cherry Studio" strings (tray tooltip, protocol scheme, appId) — icon-only change.
+
+## 2026-12-20 — Add the Batch Chat sidebar entry
+
+- New sidebar app `batch_chat` ("/app/batch-chat") placed between Chat (`assistants`) and Scheduled tasks (`scheduled_tasks`): `SIDEBAR_FAVORITES` in `preferenceTypes.ts`, `SIDEBAR_APP_DEFINITIONS` + pin-anchor map in `src/renderer/utils/sidebar.ts`, `SIDEBAR_ICON_COMPONENTS` / `ROUTE_ICONS` / launchpad icon (`launchpad-batch-chat.svg`), `label.ts` + `title.batch_chat` i18n, `routeTitle.ts`, `NavigateTool.tsx`, `KNOWN_NAVIGATION_ROUTES`.
+- New placeholder page `src/renderer/pages/batchChat/BatchChatPage.tsx` and route `src/renderer/routes/app/batch-chat.tsx`; route tree regenerated with the TanStack generator. The page reuses the chat shell layout: left chat-list pane (`ConversationNavigationPane`, currently an empty list placeholder) and right conversation stage (`ConversationStageCenter`) with an unwired composer box; previous-chat loading is intentionally left out until a batch chat data source exists.
+- Default `ui.sidebar_shortcut` updated in `scripts/data-classify/data/target-key-definitions.json` and `preferenceSchemas.ts` regenerated; new `BatchChatShortcutSeeder` inserts the shortcut once for existing users without reordering their sidebar (registered in `seederRegistry.ts`, covered by a seeder test).
+- Extended `.agents/skills/ai-request-pipeline/SKILL.md` with the sidebar-app registration checklist and the batch-call execution guidance.
+
+## 2026-12-20 — Document AI request/completion pipeline as an agent skill
+
+- Added `.agents/skills/ai-request-pipeline/SKILL.md` (public, synced to `.claude/skills/`): the opinionated map of request/completion code — decision tree for the six request paths (stream dispatch, one-shot text/embeddings/image, translation micro-domain, model catalog, headless channel/job turns), three-layer file map (SEND: renderer facade → preload → IpcRouter → thin handlers; EXECUTE: AiStreamManager → context providers → AiService → Agent; PROCESS: pipeStreamLoop tee → StreamListener fan-out → renderer overlay), the twelve design patterns in use, and add/edit checklists (new `ai.*` IpcApi route, new AiService one-shot, new RequestFeature/tool, new completion consumer, renderer observation) plus the pipeline invariants.
+- Root `AGENTS.md`: added an `AI request/completion code` row to the architecture table pointing at the skill and the AI Reference.
+
 ## 2026-12-20 — Rename build artifacts to Plum Studio
 
 - `electron-builder.yml`: `productName: Cherry Studio` → `Plum Studio`. That one key drives the Windows artifact filenames, the NSIS install directory, the Start Menu shortcut (`nsis.shortcutName`) and the Add/Remove Programs entry (`nsis.uninstallDisplayName`), because all of them expand `${productName}`.

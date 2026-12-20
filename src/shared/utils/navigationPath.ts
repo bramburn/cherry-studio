@@ -40,6 +40,7 @@ const KNOWN_NAVIGATION_ROUTES = [
   '/app/file-preview',
   '/app/plugins/$pluginId/$pageId',
   '/app/release-notes',
+  '/app/batch-chat',
   '/app/scheduled-tasks',
   '/app/chat',
   '/app/paintings',

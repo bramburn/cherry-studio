@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56">
+  <style>
+    @media (prefers-color-scheme: dark) { .icon-background { fill: #1e1b3a; } }
+  </style>
+  <defs>
+    <linearGradient id="bubble-back" x1="26" y1="10" x2="46" y2="30" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#c7c2ff"/>
+      <stop offset="1" stop-color="#a5a0ff"/>
+    </linearGradient>
+    <linearGradient id="bubble-front" x1="10" y1="22" x2="36" y2="46" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8e86ff"/>
+      <stop offset=".55" stop-color="#6d63f2"/>
+      <stop offset="1" stop-color="#5549d6"/>
+    </linearGradient>
+  </defs>
+  <path class="icon-background" fill="#efedff" d="M0 0h56v56H0z"/>
+  <path d="M27 12h11a7 7 0 0 1 7 7v5a7 7 0 0 1-7 7h-3l-5 4v-4h-3a7 7 0 0 1-7-7v-5a7 7 0 0 1 7-7Z" fill="url(#bubble-back)"/>
+  <path d="M12 24a7 7 0 0 1 7-7h10a7 7 0 0 1 7 7v7a7 7 0 0 1-7 7h-5l-8 6v-6.3A7 7 0 0 1 12 32v-8Z" fill="url(#bubble-front)"/>
+  <g fill="#fff" fill-opacity=".85">
+    <rect x="18" y="25" width="12" height="2.4" rx="1.2"/>
+    <rect x="18" y="30" width="9" height="2.4" rx="1.2"/>
+  </g>
+  <g fill="#fff" fill-opacity=".55">
+    <rect x="34" y="17" width="8" height="2.2" rx="1.1"/>
+    <rect x="34" y="21" width="6" height="2.2" rx="1.1"/>
+  </g>
+</svg>

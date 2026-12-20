@@ -12,6 +12,7 @@ import {
   Icon,
   Languages,
   LayoutGrid,
+  ListChecks,
   MessageSquare,
   MessagesSquare,
   MousePointerClick,
@@ -36,6 +37,7 @@ const CodeMateIcon: SidebarIconComponent = (props) => <Code {...props} viewBox="
  */
 export const SIDEBAR_ICON_COMPONENTS = {
   assistants: MessageSquare,
+  batch_chat: ListChecks,
   agents: MousePointerClick,
   scheduled_tasks: Clock,
   paintings: Palette,

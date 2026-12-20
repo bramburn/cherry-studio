@@ -32,6 +32,7 @@ export type IconComponent = React.FC<{ size?: number; strokeWidth?: number; clas
 
 export const ROUTE_ICONS: Record<string, IconComponent> = {
   '/app/chat': MessageCircle,
+  '/app/batch-chat': SIDEBAR_ICON_COMPONENTS.batch_chat,
   '/app/browser': Globe,
   '/app/agents': MousePointerClick,
   '/app/scheduled-tasks': Clock,

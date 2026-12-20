@@ -10,6 +10,7 @@ import { usePreference } from '@data/hooks/usePreference'
 import agentsIcon from '@renderer/assets/images/apps/launchpad-agents.svg'
 import apiGatewayIcon from '@renderer/assets/images/apps/launchpad-api-gateway.svg'
 import assistantsIcon from '@renderer/assets/images/apps/launchpad-assistants.svg'
+import batchChatIcon from '@renderer/assets/images/apps/launchpad-batch-chat.svg'
 import codeToolsIcon from '@renderer/assets/images/apps/launchpad-code-tools.svg'
 import filesIcon from '@renderer/assets/images/apps/launchpad-files.svg'
 import knowledgeIcon from '@renderer/assets/images/apps/launchpad-knowledge.svg'
@@ -58,6 +59,7 @@ const SORTABLE_CONTENTS_STYLE = { display: 'contents' } as const
 
 const APP_ICON_SOURCES: Record<SidebarAppId, string> = {
   assistants: assistantsIcon,
+  batch_chat: batchChatIcon,
   agents: agentsIcon,
   scheduled_tasks: scheduledTasksIcon,
   paintings: paintingsIcon,

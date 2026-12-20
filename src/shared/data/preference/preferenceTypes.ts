@@ -170,6 +170,7 @@ export type RemoteRelayMode = 'auto' | 'official' | 'custom'
 
 export const SIDEBAR_FAVORITES = [
   'assistants',
+  'batch_chat',
   'agents',
   'scheduled_tasks',
   'paintings',

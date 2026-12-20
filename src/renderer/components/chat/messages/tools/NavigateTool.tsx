@@ -20,6 +20,7 @@ const ROUTE_LABELS: Record<string, { icon: string; labelKey: string }> = {
   '/app/plugins': { icon: '🧩', labelKey: 'settings.plugins.title' },
   '/app/release-notes': { icon: '✨', labelKey: 'settings.about.releases.title' },
   '/app/chat': { icon: '💬', labelKey: 'agent.session.group.conversation' },
+  '/app/batch-chat': { icon: '📋', labelKey: 'title.batch_chat' },
   '/app/scheduled-tasks': { icon: '⏰', labelKey: 'settings.scheduledTasks.title' },
   '/app/paintings': { icon: '🎨', labelKey: 'title.paintings' },
   '/app/translate': { icon: '🌐', labelKey: 'title.translate' },

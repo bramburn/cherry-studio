@@ -63,6 +63,7 @@ describe('DefaultPreferences', () => {
     const sidebarShortcutsDefault: PreferenceSchemas['default']['ui.sidebar_shortcut'] = [
       'agents',
       'assistants',
+      'batch_chat',
       'scheduled_tasks',
       'translate',
       'paintings',

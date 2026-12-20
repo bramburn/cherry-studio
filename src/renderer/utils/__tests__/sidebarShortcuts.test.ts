@@ -51,6 +51,18 @@ describe('sidebar shortcut storage transforms', () => {
     expect(addSidebarShortcut([agent, notes], tasks.target)).toEqual([agent, notes, tasks])
   })
 
+  it('pins batch chat directly below chat and ahead of scheduled tasks', () => {
+    const chat = shortcut('core.app', 'assistants')
+    const batchChat = shortcut('core.app', 'batch_chat')
+    const tasks = shortcut('core.app', 'scheduled_tasks')
+    const notes = shortcut('core.app', 'notes')
+    const agent = shortcut('core.agent', 'agent-1')
+
+    expect(addSidebarShortcut([agent, chat, notes], batchChat.target)).toEqual([agent, chat, batchChat, notes])
+    expect(addSidebarShortcut([chat, tasks], batchChat.target)).toEqual([chat, batchChat, tasks])
+    expect(addSidebarShortcut([chat, batchChat], tasks.target)).toEqual([chat, batchChat, tasks])
+  })
+
   it('preserves prototype-named future items without treating them as legacy resource types', () => {
     const future = ['constructor', 'toString', '__proto__'].map((type) => ({ type, id: `future-${type}` }))
     expect(normalizeSidebarShortcutItems(future)).toEqual(future)

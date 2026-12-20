@@ -6,6 +6,8 @@
 !public-skills.txt
 !agent-notes/
 !agent-notes/**
+!ai-request-pipeline/
+!ai-request-pipeline/**
 !cherry-electron-dev/
 !cherry-electron-dev/**
 !cherry-regression-test/

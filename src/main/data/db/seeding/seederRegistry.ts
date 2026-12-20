@@ -1,5 +1,6 @@
 import type { ISeeder } from '../types'
 import { AgentSessionMessageTreeSeeder } from './seeders/AgentSessionMessageTreeSeeder'
+import { BatchChatShortcutSeeder } from './seeders/batchChatShortcutSeeder'
 import { BrowserCapabilityUpgradeSeeder } from './seeders/browserCapabilityUpgradeSeeder'
 import { BuiltinMcpServerSeeder } from './seeders/builtinMcpServerSeeder'
 import { CherryAiDefaultModelSeeder } from './seeders/cherryaiDefaultModelSeeder'
@@ -55,6 +56,7 @@ export const seeders: ISeeder[] = [
   new WebSearchPreferenceUpgradeSeeder(),
   new SidebarShortcutMigrationSeeder(),
   new ScheduledTasksShortcutSeeder(),
+  new BatchChatShortcutSeeder(),
   new ExtensionsShortcutSeeder(),
   new SelectionActionItemsUpgradeSeeder(),
   new MessageNavigationUpgradeSeeder(),

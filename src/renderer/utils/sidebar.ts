@@ -67,6 +67,10 @@ const SIDEBAR_APP_DEFINITIONS = [
     }
   },
   {
+    id: 'batch_chat',
+    routePrefix: '/app/batch-chat'
+  },
+  {
     id: 'scheduled_tasks',
     routePrefix: '/app/scheduled-tasks'
   },
@@ -314,6 +318,12 @@ export function getSidebarDefaultLandingUrl(
   return firstApp ? getSidebarMenuPath(firstApp, defaultPaintingProvider) : ''
 }
 
+// Built-in apps that pin directly below another app instead of appending to the end.
+const SHORTCUT_ANCHOR_IDS: Partial<Record<SidebarAppId, readonly SidebarAppId[]>> = {
+  batch_chat: ['assistants'],
+  scheduled_tasks: ['assistants', 'batch_chat']
+}
+
 export function addSidebarShortcut(
   values: readonly unknown[] | undefined,
   target: SidebarShortcutTarget,
@@ -323,16 +333,16 @@ export function addSidebarShortcut(
   if (NON_PERSISTED_SIDEBAR_SHORTCUT_PROVIDER_IDS.has(target.locator.providerId)) return items
   const id = createSidebarShortcutId(target)
   if (items.some((item) => isSidebarShortcutItem(item) && item.id === id)) return items
-  const chatIndex =
-    isBuiltInAppShortcutTarget(target) && target.locator.resourceId === 'scheduled_tasks'
-      ? items.findIndex(
-          (item) =>
-            isSidebarShortcutItem(item) &&
-            isBuiltInAppShortcutTarget(item.target) &&
-            item.target.locator.resourceId === 'assistants'
-        )
-      : -1
-  const insertIndex = chatIndex === -1 ? items.length : chatIndex + 1
+  const anchorIds = isBuiltInAppShortcutTarget(target) ? SHORTCUT_ANCHOR_IDS[target.locator.resourceId] : undefined
+  const anchorIndex = anchorIds
+    ? items.findLastIndex(
+        (item) =>
+          isSidebarShortcutItem(item) &&
+          isBuiltInAppShortcutTarget(item.target) &&
+          anchorIds.includes(item.target.locator.resourceId)
+      )
+    : -1
+  const insertIndex = anchorIndex === -1 ? items.length : anchorIndex + 1
   return [
     ...items.slice(0, insertIndex),
     {
