@@ -33,6 +33,7 @@ import { Route as SettingsAboutRouteImport } from './routes/settings/about'
 import { Route as SettingsApiGatewayRouteImport } from './routes/settings/api-gateway'
 import { Route as SettingsAppearanceRouteImport } from './routes/settings/appearance'
 import { Route as SettingsArchiveRouteImport } from './routes/settings/archive'
+import { Route as SettingsBatchProviderRouteImport } from './routes/settings/batch-provider'
 import { Route as SettingsBrowserRouteImport } from './routes/settings/browser'
 import { Route as SettingsChannelsRouteImport } from './routes/settings/channels'
 import { Route as SettingsCodeExecutionRouteImport } from './routes/settings/code-execution'
@@ -213,6 +214,11 @@ const SettingsAppearanceRoute = SettingsAppearanceRouteImport.update({
 const SettingsArchiveRoute = SettingsArchiveRouteImport.update({
   id: '/archive',
   path: '/archive',
+  getParentRoute: () => SettingsRoute,
+} as any)
+const SettingsBatchProviderRoute = SettingsBatchProviderRouteImport.update({
+  id: '/batch-provider',
+  path: '/batch-provider',
   getParentRoute: () => SettingsRoute,
 } as any)
 const SettingsBrowserRoute = SettingsBrowserRouteImport.update({
@@ -556,6 +562,7 @@ export interface FileRoutesByFullPath {
   '/settings/api-gateway': typeof SettingsApiGatewayRoute
   '/settings/appearance': typeof SettingsAppearanceRoute
   '/settings/archive': typeof SettingsArchiveRoute
+  '/settings/batch-provider': typeof SettingsBatchProviderRoute
   '/settings/browser': typeof SettingsBrowserRoute
   '/settings/channels': typeof SettingsChannelsRoute
   '/settings/code-execution': typeof SettingsCodeExecutionRoute
@@ -641,6 +648,7 @@ export interface FileRoutesByTo {
   '/settings/api-gateway': typeof SettingsApiGatewayRoute
   '/settings/appearance': typeof SettingsAppearanceRoute
   '/settings/archive': typeof SettingsArchiveRoute
+  '/settings/batch-provider': typeof SettingsBatchProviderRoute
   '/settings/browser': typeof SettingsBrowserRoute
   '/settings/channels': typeof SettingsChannelsRoute
   '/settings/code-execution': typeof SettingsCodeExecutionRoute
@@ -725,6 +733,7 @@ export interface FileRoutesById {
   '/settings/api-gateway': typeof SettingsApiGatewayRoute
   '/settings/appearance': typeof SettingsAppearanceRoute
   '/settings/archive': typeof SettingsArchiveRoute
+  '/settings/batch-provider': typeof SettingsBatchProviderRoute
   '/settings/browser': typeof SettingsBrowserRoute
   '/settings/channels': typeof SettingsChannelsRoute
   '/settings/code-execution': typeof SettingsCodeExecutionRoute
@@ -814,6 +823,7 @@ export interface FileRouteTypes {
     | '/settings/api-gateway'
     | '/settings/appearance'
     | '/settings/archive'
+    | '/settings/batch-provider'
     | '/settings/browser'
     | '/settings/channels'
     | '/settings/code-execution'
@@ -899,6 +909,7 @@ export interface FileRouteTypes {
     | '/settings/api-gateway'
     | '/settings/appearance'
     | '/settings/archive'
+    | '/settings/batch-provider'
     | '/settings/browser'
     | '/settings/channels'
     | '/settings/code-execution'
@@ -982,6 +993,7 @@ export interface FileRouteTypes {
     | '/settings/api-gateway'
     | '/settings/appearance'
     | '/settings/archive'
+    | '/settings/batch-provider'
     | '/settings/browser'
     | '/settings/channels'
     | '/settings/code-execution'
@@ -1219,6 +1231,13 @@ declare module '@tanstack/react-router' {
       path: '/archive'
       fullPath: '/settings/archive'
       preLoaderRoute: typeof SettingsArchiveRouteImport
+      parentRoute: typeof SettingsRoute
+    }
+    '/settings/batch-provider': {
+      id: '/settings/batch-provider'
+      path: '/batch-provider'
+      fullPath: '/settings/batch-provider'
+      preLoaderRoute: typeof SettingsBatchProviderRouteImport
       parentRoute: typeof SettingsRoute
     }
     '/settings/browser': {
@@ -1806,6 +1825,7 @@ interface SettingsRouteChildren {
   SettingsApiGatewayRoute: typeof SettingsApiGatewayRoute
   SettingsAppearanceRoute: typeof SettingsAppearanceRoute
   SettingsArchiveRoute: typeof SettingsArchiveRoute
+  SettingsBatchProviderRoute: typeof SettingsBatchProviderRoute
   SettingsBrowserRoute: typeof SettingsBrowserRoute
   SettingsChannelsRoute: typeof SettingsChannelsRoute
   SettingsCodeExecutionRoute: typeof SettingsCodeExecutionRoute
@@ -1847,6 +1867,7 @@ const SettingsRouteChildren: SettingsRouteChildren = {
   SettingsApiGatewayRoute: SettingsApiGatewayRoute,
   SettingsAppearanceRoute: SettingsAppearanceRoute,
   SettingsArchiveRoute: SettingsArchiveRoute,
+  SettingsBatchProviderRoute: SettingsBatchProviderRoute,
   SettingsBrowserRoute: SettingsBrowserRoute,
   SettingsChannelsRoute: SettingsChannelsRoute,
   SettingsCodeExecutionRoute: SettingsCodeExecutionRoute,

@@ -12,6 +12,7 @@ import {
   Globe,
   HardDrive,
   Info,
+  Layers,
   LayoutDashboard,
   MonitorSmartphone,
   MousePointer2,
@@ -75,6 +76,7 @@ export const BUILTIN_TOOLS_GROUP_KEY = 'settings.menuGroups.builtinTools'
 export const settingsMenu: readonly SettingsMenuEntry[] = [
   { route: '/settings/profile', titleKey: 'settings.profile.title', icon: createElement(UserRound) },
   { route: '/settings/provider', titleKey: 'settings.provider.title', icon: createElement(Cloud) },
+  { route: '/settings/batch-provider', titleKey: 'settings.batch_provider.title', icon: createElement(Layers) },
   {
     route: '/settings/local-agents',
     titleKey: 'local_agents.title',

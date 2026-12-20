@@ -23,6 +23,7 @@ import { apiGatewayPairedDeviceHandlers } from './apiGatewayPairedDevices'
 import { archiveHandlers } from './archives'
 import { artifactHandlers } from './artifacts'
 import { assistantHandlers } from './assistants'
+import { batchProviderHandlers } from './batchProviders'
 import { browserVisitHandlers } from './browserVisits'
 import { diagnosticReportHandlers } from './diagnosticReports'
 import { fileHandlers } from './files'
@@ -58,6 +59,7 @@ export const apiHandlers: ApiImplementation = {
   ...agentHandlers,
   ...artifactHandlers,
   ...archiveHandlers,
+  ...batchProviderHandlers,
   ...assistantHandlers,
   ...agentChannelHandlers,
   ...browserVisitHandlers,
