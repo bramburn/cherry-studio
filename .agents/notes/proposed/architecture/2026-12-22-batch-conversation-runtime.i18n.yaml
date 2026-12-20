@@ -1,0 +1,5 @@
+# Bilingual-pair consistency record (docs/dev/i18n/README.md).
+# After editing either side, update its counterpart and re-record with:
+#   pnpm docs:check-pairing --write .agents/notes/proposed/architecture/2026-12-22-batch-conversation-runtime.md
+2026-12-22-batch-conversation-runtime.md: 84e3af00f99781c10cfd8773c68a55815e2295f7
+2026-12-22-batch-conversation-runtime.zh.md: 98da67351151e59886b6f2f8adbe2c9e2cf0e9cf

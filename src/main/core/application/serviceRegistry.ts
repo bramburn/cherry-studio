@@ -53,6 +53,7 @@ import { AppService } from '@main/services/AppService'
 import { AppUpdaterService } from '@main/services/AppUpdaterService'
 import { AutoBackupService } from '@main/services/AutoBackupService'
 import { AutomationReplService } from '@main/services/automation'
+import { BatchPollService } from '@main/services/batch'
 import { BinaryManager, PowerShellRuntimeService } from '@main/services/binaryManager'
 import { CherryCloudNotificationService } from '@main/services/cherryCloud/CherryCloudNotificationService'
 import { CherryCloudService } from '@main/services/cherryCloud/CherryCloudService'
@@ -256,6 +257,7 @@ export const services = {
   CherryInModelSyncService,
   SchedulerService,
   JobManager,
+  BatchPollService,
   TrashService
 } as const
 

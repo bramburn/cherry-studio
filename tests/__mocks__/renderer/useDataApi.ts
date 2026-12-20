@@ -55,6 +55,14 @@ type RefreshOption<TPath extends ApiPath, TMethod extends 'POST' | 'PUT' | 'DELE
  */
 function createMockDataForPath(path: string): any {
   if (
+    path === '/batch-sessions' ||
+    path === '/batch-requests' ||
+    path === '/batch-providers' ||
+    path.includes('/batch-sessions/')
+  )
+    return []
+  if (path === '/models') return []
+  if (
     path === '/skills' ||
     path === '/api-gateway/paired-devices' ||
     path === '/agent-channels' ||
@@ -70,6 +78,9 @@ function createMockDataForPath(path: string): any {
     return { keys: [] }
   }
 
+  if (path === '/models') {
+    return []
+  }
   if (path === '/files/entries/stats') {
     return {
       activeTotal: 0,
