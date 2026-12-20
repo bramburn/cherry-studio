@@ -6,6 +6,8 @@ import {
   assistantAvatarRef,
   agentSessionMessageRoles,
   agentSessionMessageSourceType,
+  batchRequestSourceType,
+  batchSessionMessageSourceType,
   chatMessageRoles,
   chatMessageSourceType,
   type FileRefSourceType,
@@ -24,6 +26,7 @@ import { createUpdateTimestamps, uuidPrimaryKey } from './_columnHelpers'
 import { agentTable } from './agent'
 import { agentSessionMessageTable } from './agentSessionMessage'
 import { assistantTable } from './assistant'
+import { batchRequestFileTable, batchSessionMessageFileRefTable } from './batch'
 import { fileEntryTable } from './file'
 import { jobTable } from './job'
 import { messageTable } from './message'
@@ -327,6 +330,8 @@ export const miniAppFileRefTable = sqliteTable(
 export const persistentFileRefTablesBySourceType = {
   [chatMessageSourceType]: chatMessageFileRefTable,
   [agentSessionMessageSourceType]: agentSessionMessageFileRefTable,
+  [batchSessionMessageSourceType]: batchSessionMessageFileRefTable,
+  [batchRequestSourceType]: batchRequestFileTable,
   [paintingSourceType]: paintingFileRefTable,
   [jobSourceType]: jobFileRefTable,
   [translateHistorySourceType]: translateHistoryFileRefTable,
@@ -336,6 +341,8 @@ export const persistentFileRefTablesBySourceType = {
   PersistentFileRefSourceType,
   | typeof chatMessageFileRefTable
   | typeof agentSessionMessageFileRefTable
+  | typeof batchSessionMessageFileRefTable
+  | typeof batchRequestFileTable
   | typeof paintingFileRefTable
   | typeof jobFileRefTable
   | typeof translateHistoryFileRefTable
@@ -366,6 +373,10 @@ export type ChatMessageFileRefRow = typeof chatMessageFileRefTable.$inferSelect
 export type InsertChatMessageFileRefRow = typeof chatMessageFileRefTable.$inferInsert
 export type AgentSessionMessageFileRefRow = typeof agentSessionMessageFileRefTable.$inferSelect
 export type InsertAgentSessionMessageFileRefRow = typeof agentSessionMessageFileRefTable.$inferInsert
+export type BatchSessionMessageFileRefRow = typeof batchSessionMessageFileRefTable.$inferSelect
+export type InsertBatchSessionMessageFileRefRow = typeof batchSessionMessageFileRefTable.$inferInsert
+export type BatchRequestFileRow = typeof batchRequestFileTable.$inferSelect
+export type InsertBatchRequestFileRow = typeof batchRequestFileTable.$inferInsert
 export type PaintingFileRefRow = typeof paintingFileRefTable.$inferSelect
 export type InsertPaintingFileRefRow = typeof paintingFileRefTable.$inferInsert
 export type JobFileRefRow = typeof jobFileRefTable.$inferSelect

@@ -12,6 +12,7 @@
 import { and, asc, count, eq, inArray } from 'drizzle-orm'
 
 import { application } from '@application'
+import { batchRequestFileTable, batchSessionMessageFileRefTable } from '@data/db/schemas/batch'
 import {
   agentAvatarFileRefTable,
   assistantAvatarFileRefTable,
@@ -36,6 +37,8 @@ import {
   agentAvatarRef,
   assistantAvatarRef,
   agentSessionMessageSourceType,
+  batchRequestSourceType,
+  batchSessionMessageSourceType,
   chatMessageSourceType,
   FileRefSchema,
   jobSourceType,
@@ -75,6 +78,8 @@ type ChatMessageFileRefRow = typeof chatMessageFileRefTable.$inferSelect
 type PaintingFileRefRow = typeof paintingFileRefTable.$inferSelect
 type JobFileRefRow = typeof jobFileRefTable.$inferSelect
 type TranslateHistoryFileRefRow = typeof translateHistoryFileRefTable.$inferSelect
+type BatchSessionMessageFileRefRow = typeof batchSessionMessageFileRefTable.$inferSelect
+type BatchRequestFileRefRow = typeof batchRequestFileTable.$inferSelect
 
 function compareRefs(left: FileRef, right: FileRef): number {
   const createdDelta = left.createdAt - right.createdAt
@@ -84,6 +89,30 @@ function compareRefs(left: FileRef, right: FileRef): number {
 
 function agentSessionMessageRowToFileRef(row: AgentSessionMessageFileRefRow): FileRef {
   return FileRefSchema.parse({ ...row, sourceType: agentSessionMessageSourceType })
+}
+
+function batchSessionMessageRowToFileRef(row: BatchSessionMessageFileRefRow): FileRef {
+  return FileRefSchema.parse({
+    id: row.id,
+    fileEntryId: row.fileEntryId,
+    sourceType: batchSessionMessageSourceType,
+    sourceId: row.sourceId,
+    role: row.role,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt
+  })
+}
+
+function batchRequestRowToFileRef(row: BatchRequestFileRefRow): FileRef {
+  return FileRefSchema.parse({
+    id: row.id,
+    fileEntryId: row.fileEntryId,
+    sourceType: batchRequestSourceType,
+    sourceId: row.requestId,
+    role: row.role,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt
+  })
 }
 
 function chatMessageRowToFileRef(row: ChatMessageFileRefRow): FileRef {
@@ -194,6 +223,22 @@ class FileRefServiceImpl implements FileRefService {
           .all()
         return rows.map((row) => singleFileRowToFileRef(row, miniAppFileRef.sourceType))
       },
+      [batchSessionMessageSourceType]: () => {
+        const rows = this.getDb()
+          .select()
+          .from(batchSessionMessageFileRefTable)
+          .where(eq(batchSessionMessageFileRefTable.fileEntryId, fileEntryId))
+          .all()
+        return rows.map(batchSessionMessageRowToFileRef)
+      },
+      [batchRequestSourceType]: () => {
+        const rows = this.getDb()
+          .select()
+          .from(batchRequestFileTable)
+          .where(eq(batchRequestFileTable.fileEntryId, fileEntryId))
+          .all()
+        return rows.map(batchRequestRowToFileRef)
+      },
       [jobSourceType]: () => {
         const rows = this.getDb()
           .select()
@@ -291,6 +336,24 @@ class FileRefServiceImpl implements FileRefService {
           .all()
         return rows.map((row) => singleFileRowToFileRef(row, miniAppFileRef.sourceType))
       }
+      case batchSessionMessageSourceType: {
+        const rows = this.getDb()
+          .select()
+          .from(batchSessionMessageFileRefTable)
+          .where(eq(batchSessionMessageFileRefTable.sourceId, source.sourceId))
+          .orderBy(asc(batchSessionMessageFileRefTable.createdAt), asc(batchSessionMessageFileRefTable.id))
+          .all()
+        return rows.map(batchSessionMessageRowToFileRef)
+      }
+      case batchRequestSourceType: {
+        const rows = this.getDb()
+          .select()
+          .from(batchRequestFileTable)
+          .where(eq(batchRequestFileTable.requestId, source.sourceId))
+          .orderBy(asc(batchRequestFileTable.createdAt), asc(batchRequestFileTable.id))
+          .all()
+        return rows.map(batchRequestRowToFileRef)
+      }
       case jobSourceType: {
         const rows = this.getDb()
           .select()
@@ -378,6 +441,20 @@ class FileRefServiceImpl implements FileRefService {
             .from(miniAppFileRefTable)
             .where(inArray(miniAppFileRefTable.fileEntryId, chunk))
             .groupBy(miniAppFileRefTable.fileEntryId)
+            .all(),
+        [batchSessionMessageSourceType]: () =>
+          this.getDb()
+            .select({ entryId: batchSessionMessageFileRefTable.fileEntryId, refCount: count() })
+            .from(batchSessionMessageFileRefTable)
+            .where(inArray(batchSessionMessageFileRefTable.fileEntryId, chunk))
+            .groupBy(batchSessionMessageFileRefTable.fileEntryId)
+            .all(),
+        [batchRequestSourceType]: () =>
+          this.getDb()
+            .select({ entryId: batchRequestFileTable.fileEntryId, refCount: count() })
+            .from(batchRequestFileTable)
+            .where(inArray(batchRequestFileTable.fileEntryId, chunk))
+            .groupBy(batchRequestFileTable.fileEntryId)
             .all(),
         [jobSourceType]: () =>
           this.getDb()

@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto'
+
 import { vi } from 'vitest'
 
 import type { ContentHash, FileEntryId } from '@shared/data/types/file'
@@ -49,6 +51,13 @@ function emptyOrphanFileReport(): MockFileSweepReport {
  */
 const mockFileManager = {
   publishIntake: vi.fn(),
+  createInternalEntry: vi.fn(async (params: { name?: string; ext?: string | null }) => ({
+    id: randomUUID(),
+    name: params.name ?? 'mock-file',
+    ext: params.ext ?? null
+  })),
+  read: vi.fn(async () => ({ content: '', mime: 'text/plain' })),
+  getPhysicalPath: vi.fn((id: FileEntryId) => `/mock/files/${id}`),
   retainTemporaryEntry: vi.fn((_id: FileEntryId) => ({ dispose: vi.fn() })),
   getById: vi.fn(),
   getUrl: vi.fn((id: FileEntryId): FileUrlString => `file:///mock/files/${id}.webp` as FileUrlString),

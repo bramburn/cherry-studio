@@ -494,6 +494,28 @@ export const agentSessionMessageRefFields = {
 
 export const agentSessionMessageFileRefSchema = createRefSchema(agentSessionMessageRefFields)
 
+// ─── batch_session_message / batch_request variants ───
+
+export const batchSessionMessageSourceType = 'batch_session_message' as const
+export const batchSessionMessageRoles = ['attachment'] as const
+export const batchSessionMessageRoleSchema = z.enum(batchSessionMessageRoles)
+export const batchSessionMessageRefFields = {
+  sourceType: z.literal(batchSessionMessageSourceType),
+  sourceId: z.lazy(() => MessageIdSchema),
+  role: batchSessionMessageRoleSchema
+}
+export const batchSessionMessageFileRefSchema = createRefSchema(batchSessionMessageRefFields)
+
+export const batchRequestSourceType = 'batch_request' as const
+export const batchRequestRoles = ['input', 'output', 'error'] as const
+export const batchRequestRoleSchema = z.enum(batchRequestRoles)
+export const batchRequestRefFields = {
+  sourceType: z.literal(batchRequestSourceType),
+  sourceId: z.uuid(),
+  role: batchRequestRoleSchema
+}
+export const batchRequestFileRefSchema = createRefSchema(batchRequestRefFields)
+
 // ─── painting variant ───
 //
 // Links a FileEntry to a `painting` row in the v2 paintings subsystem. The
@@ -661,6 +683,8 @@ export function tagStoredFileRef(id: string): string {
 export const allSourceTypes = [
   chatMessageSourceType,
   agentSessionMessageSourceType,
+  batchSessionMessageSourceType,
+  batchRequestSourceType,
   paintingSourceType,
   jobSourceType,
   translateHistorySourceType,
@@ -691,6 +715,8 @@ export const FileRefSourceTypeSchema = z.enum(allSourceTypes)
 export const FileRefSchema = z.discriminatedUnion('sourceType', [
   chatMessageFileRefSchema,
   agentSessionMessageFileRefSchema,
+  batchSessionMessageFileRefSchema,
+  batchRequestFileRefSchema,
   paintingFileRefSchema,
   jobFileRefSchema,
   translateHistoryFileRefSchema,

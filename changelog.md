@@ -2,6 +2,15 @@
 
 Fork-specific build and packaging changes. Append a brief summary when modifying build config.
 
+## 2026-12-22 — Add Batch Chat conversation runtime
+
+- New additive migration `0065_chief_odin` creates `batch_session`, `batch_session_message`, `batch_request`, `batch_request_file`, and `batch_session_message_file_ref`, and registers batch file-ref sources; existing data is preserved.
+- New DataApi routes for batch sessions/messages/requests and IPC routes `batch.submit`, `batch.poll_now`, `batch.set_poll_interval`, `batch.cancel`, `batch.resume_polling`, `batch.compact`, `batch.download_artifact`, and `batch.estimate_context`; typed `batch.*` broadcasts keep renderer queries current.
+- OpenAI-compatible Batch API transport uploads JSONL input, creates/retrieves/cancels batches, and downloads output/error files. `BatchSubmitService` submits full same-session prior successful history; `BatchRequestService` settles results and retries transient failures with backoff; durable `batch.poll` JobManager jobs re-arm on restart.
+- Quick-model compaction summarizes earlier turns into one system row through the normal one-shot AI pipeline; batch turn usage stays on message stats and is not written to `ai_usage_record`.
+- Batch Chat page now has real session/model selection, text/file/image composer with internal attachments, polling card with countdown/actions/interval presets, settled result/download, and error recovery. No streaming UI.
+- Added translations for `batchChat.*` across all 18 renderer locales without placeholders, proposed architecture Agent Note, folder READMEs, and runtime/migration/transport/compaction/renderer tests.
+
 ## 2026-12-21 — Add Batch Provider settings configuration
 
 - New `batch_provider` table + additive migration `0064_lovely_cammi` storing JSON settings, API keys, enabled/builtin flags, and order keys; built-in OpenAI row is lazily seeded and cannot be deleted.

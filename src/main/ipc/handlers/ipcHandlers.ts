@@ -8,6 +8,7 @@ import { apiGatewayHandlers } from './apiGateway'
 import { appHandlers } from './app'
 import { assistantHandlers } from './assistant'
 import { backupHandlers } from './backup'
+import { batchHandlers } from './batch'
 import { binaryHandlers } from './binary'
 import { browserHandlers } from './browser'
 import { channelHandlers } from './channel'
@@ -114,6 +115,7 @@ export const ipcHandlers: IpcHandlersFor<IpcRequestSchemas> = {
   ...pluginHandlers,
   ...printHandlers,
   ...assistantHandlers,
+  ...batchHandlers,
   ...profileHandlers,
   ...proxyHandlers,
   ...providerHandlers,
