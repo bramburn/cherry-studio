@@ -12,6 +12,7 @@ import ConversationStageCenter from '@renderer/components/chat/shell/Conversatio
 import { ComposerTextInput } from '@renderer/components/composer/ComposerSurfaceFrame'
 import SendMessageButton from '@renderer/components/SendMessageButton'
 import { useConversationShellPaneState } from '@renderer/hooks/useConversationShellPaneState'
+import { openSettingsTab } from '@renderer/services/mainWindowNavigation'
 import { getComposerShortcutLabel, resolveSendShortcut } from '@renderer/utils/input'
 
 export default function BatchChatPage() {
@@ -46,6 +47,13 @@ export default function BatchChatPage() {
     <div className="flex min-h-(--navbar-height) flex-wrap items-center gap-2 px-3 py-1.5">
       <ConversationSidebarToggleButton sidebarOpen={shell.shellPaneOpen} onSidebarToggle={shell.toggleShellPane} />
       <h1 className="min-w-0 flex-1 truncate font-medium text-sm">{t('batchChat.title')}</h1>
+      <button
+        type="button"
+        data-testid="batch-chat-configure-providers"
+        className="h-7 shrink-0 rounded-md border border-border px-2 text-xs text-foreground shadow-none transition-colors hover:bg-accent/40"
+        onClick={() => openSettingsTab('/settings/batch-provider')}>
+        {t('batchChat.configure_providers')}
+      </button>
     </div>
   )
 

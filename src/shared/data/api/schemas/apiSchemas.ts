@@ -29,6 +29,7 @@ import type { ApiGatewayPairedDeviceSchemas } from './apiGatewayPairedDevices'
 import type { ArchiveSchemas } from './archives'
 import type { ArtifactSchemas } from './artifacts'
 import type { AssistantSchemas } from './assistants'
+import type { BatchProviderSchemas } from './batchProviders'
 import type { BrowserVisitSchemas } from './browserVisits'
 import type { DiagnosticReportSchemas } from './diagnosticReports'
 import type { FileSchemas } from './files'
@@ -71,6 +72,7 @@ export type ApiSchemas = AssertValidSchemas<
     MessageSchemas &
     ModelSchemas &
     ProviderSchemas &
+    BatchProviderSchemas &
     PaintingsSchemas &
     TranslateSchemas &
     FileSchemas &

@@ -2,6 +2,13 @@
 
 Fork-specific build and packaging changes. Append a brief summary when modifying build config.
 
+## 2026-12-21 — Add Batch Provider settings configuration
+
+- New `batch_provider` table + additive migration `0064_lovely_cammi` storing JSON settings, API keys, enabled/builtin flags, and order keys; built-in OpenAI row is lazily seeded and cannot be deleted.
+- New DataApi endpoints `/batch-providers` CRUD, ordering, and API-key sub-resources backed by `BatchProviderService`; shared types/schemas and renderer `useBatchProvider` hooks.
+- New "Batch Provider" settings section immediately below "Model Provider" with provider list, built-in badge, in-flight-safe enable switch, auto-saving editor with validation and collapsed advanced fields, create drawer, and settings search entries; Batch Chat adds a "Configure providers" deep link.
+- Added `settings.batch_provider.*` and `batchChat.configure_providers` translations across all renderer locales, proposed architecture Agent Note, and service/migration/renderer tests. No batch/file network calls are made in this iteration.
+
 ## 2026-12-20 — Rebrand all app icon variations to the new fork mark
 
 - New source art: `scripts/app-icon-source.png` (1024×1024 dark squircle with the purple heart/swirl mark, transparent corners), new generator `scripts/generate-app-icons.mjs` (node + sharp). Regenerate everything with `node scripts/generate-app-icons.mjs`; documented in AGENTS.md fork notes.
